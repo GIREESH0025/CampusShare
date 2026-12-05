@@ -1,0 +1,56 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.badge-sell {
+  background-color: var(--midnight);
+  color: var(--buttermilk);
+}
+
+.badge-free {
+  background-color: var(--buttermilk);
+  color: var(--midnight);
+  border: 1px solid var(--midnight-15);
+}
+
+.badge-swap {
+  background-color: var(--surface);
+  color: var(--midnight);
+  border: 1px solid var(--midnight-15);
+}
+
+.badge-reserved {
+  background-color: var(--buttermilk);
+  color: var(--midnight);
+  border: 1px solid var(--midnight);
+}
+
+.badge-taken {
+  background-color: var(--midnight);
+  color: var(--buttermilk);
+}
+
+.badge-hidden {
+  background-color: var(--surface);
+  color: var(--midnight-75);
+  border: 1px solid var(--midnight-15);
+}
+
+.badge-removed {
+  background-color: var(--surface);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.badge-available {
+  background-color: var(--surface);
+  color: var(--midnight);
+  border: 1px solid var(--midnight-15);
+}
