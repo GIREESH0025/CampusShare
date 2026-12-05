@@ -1,0 +1,137 @@
+.home-page {
+  padding-block: 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.home-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.home-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--midnight-75);
+  pointer-events: none;
+}
+
+.home-search-input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 10px 38px 10px 42px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--midnight-15);
+  background-color: var(--surface);
+  color: var(--midnight);
+  font-size: var(--text-base);
+}
+
+.home-search-input:focus {
+  outline: none;
+  border-color: var(--midnight);
+}
+
+.home-search-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 36px;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--midnight-75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-filter-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--midnight-15);
+  background-color: var(--surface);
+  color: var(--midnight);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.home-filter-btn-active {
+  background-color: var(--buttermilk);
+  border-color: var(--midnight);
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.home-more {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.filter-sheet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.filter-price-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.filter-sheet-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.filter-sheet-actions > * {
+  flex: 1;
+}
+
+@media (min-width: 640px) {
+  .home-page {
+    padding-block: 24px 40px;
+  }
+
+  .home-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 900px) {
+  .home-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+}

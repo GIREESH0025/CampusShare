@@ -1,6 +1,68 @@
 import { supabase } from './supabase.js'
 
 const BUCKET = 'item-photos'
+export const PAGE_SIZE = 20
+
+export async function fetchListings({
+  isAuthenticated = false,
+  search = '',
+  category = 'All',
+  listingType = 'all',
+  minPrice = '',
+  maxPrice = '',
+  condition = 'All',
+  offset = 0,
+  limit = PAGE_SIZE,
+} = {}) {
+  if (!supabase) {
+    return { items: [], hasMore: false, unconfigured: true }
+  }
+
+  const source = isAuthenticated ? 'items' : 'public_listings'
+  const columns = isAuthenticated
+    ? 'id, owner_id, title, category, listing_type, price, swap_wanted, condition, photos, status, created_at'
+    : 'id, title, category, listing_type, price, swap_wanted, condition, photos, status, created_at'
+
+  let query = supabase
+    .from(source)
+    .select(columns)
+    .in('status', ['available', 'reserved'])
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit)
+
+  const trimmedSearch = search.trim().replace(/[%_]/g, '')
+  if (trimmedSearch) {
+    query = query.ilike('title', `%${trimmedSearch}%`)
+  }
+  if (category && category !== 'All') {
+    query = query.eq('category', category)
+  }
+  if (listingType && listingType !== 'all') {
+    query = query.eq('listing_type', listingType)
+  }
+  if (condition && condition !== 'All') {
+    query = query.eq('condition', condition)
+  }
+  if (minPrice !== '' && !Number.isNaN(Number(minPrice))) {
+    query = query.gte('price', Number(minPrice))
+  }
+  if (maxPrice !== '' && !Number.isNaN(Number(maxPrice))) {
+    query = query.lte('price', Number(maxPrice))
+  }
+
+  const { data, error } = await query
+  if (error) {
+    throw new Error(error.message || 'Could not load listings.')
+  }
+
+  const rows = data || []
+  const hasMore = rows.length > limit
+  return {
+    items: hasMore ? rows.slice(0, limit) : rows,
+    hasMore,
+    unconfigured: false,
+  }
+}
 
 export function extractStoragePath(publicUrl) {
   if (!publicUrl || typeof publicUrl !== 'string') return null
