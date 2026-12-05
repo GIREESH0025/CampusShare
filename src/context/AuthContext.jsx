@@ -15,8 +15,9 @@ export function isProfileComplete(profile) {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
+  const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
   const [profile, setProfile] = useState(null)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
+  const [profileLoading, setProfileLoading] = useState(false)
   const [profileError, setProfileError] = useState('')
 
   const loadProfile = useCallback(async (userId) => {
@@ -26,76 +27,77 @@ export function AuthProvider({ children }) {
       return null
     }
 
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle()
+    setProfileLoading(true)
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle()
 
-    if (error) {
-      setProfileError('Could not load your profile. Please try again.')
-      return null
+      if (error) {
+        setProfileError(error.message || 'Could not load your profile. Please try again.')
+        return null
+      }
+
+      setProfileError('')
+      setProfile(data)
+      return data
+    } finally {
+      setProfileLoading(false)
     }
-
-    setProfileError('')
-    setProfile(data)
-    return data
   }, [])
 
   useEffect(() => {
     if (!supabase) {
-      setLoading(false)
+      setAuthReady(true)
       return undefined
     }
 
     let active = true
 
-    async function initAuth() {
-      try {
-        const { data, error } = await supabase.auth.getSession()
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
         if (!active) return
-        if (error) {
-          setSession(null)
-          setProfile(null)
-          setLoading(false)
-          return
-        }
-
-        const nextSession = data?.session ?? null
-        setSession(nextSession)
-        if (nextSession?.user?.id) {
-          await loadProfile(nextSession.user.id)
-        }
-      } finally {
-        if (active) setLoading(false)
-      }
-    }
-
-    initAuth()
+        setSession(error ? null : (data?.session ?? null))
+      })
+      .finally(() => {
+        if (active) setAuthReady(true)
+      })
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return
-      setSession(nextSession)
-      if (nextSession?.user?.id) {
-        loadProfile(nextSession.user.id)
-      } else {
-        setProfile(null)
-        setProfileError('')
-      }
+      setSession(nextSession ?? null)
+      setAuthReady(true)
     })
 
     return () => {
       active = false
       subscription.unsubscribe()
     }
-  }, [loadProfile])
+  }, [])
+
+  const userId = session?.user?.id || null
+
+  useEffect(() => {
+    if (!authReady) return
+    if (!userId) {
+      setProfile(null)
+      setProfileError('')
+      setProfileLoading(false)
+      return
+    }
+
+    loadProfile(userId)
+  }, [authReady, userId, loadProfile])
 
   const refreshProfile = useCallback(async () => {
-    if (!session?.user?.id) return null
-    return loadProfile(session.user.id)
-  }, [session?.user?.id, loadProfile])
+    if (!userId) return null
+    return loadProfile(userId)
+  }, [userId, loadProfile])
 
   const signOut = useCallback(async () => {
     if (!supabase) return
@@ -113,7 +115,7 @@ export function AuthProvider({ children }) {
     profileComplete: isProfileComplete(profile),
     isAdmin: Boolean(profile?.is_admin),
     isBlocked: Boolean(profile?.is_blocked),
-    loading,
+    loading: !authReady || profileLoading,
     profileError,
     refreshProfile,
     signOut,
