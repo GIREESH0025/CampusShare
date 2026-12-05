@@ -6,7 +6,7 @@ import './nav.css'
 
 export function TopBar() {
   const { user } = useAuth()
-  const { hasUnreadChats } = useUnread()
+  const { hasUnreadChats, unreadNotifCount } = useUnread()
 
   return (
     <header className="topbar">
@@ -42,9 +42,18 @@ export function TopBar() {
             <NavLink
               to="/notifications"
               className="topbar-bell"
-              aria-label="Notifications"
+              aria-label={
+                unreadNotifCount > 0
+                  ? `Notifications (${unreadNotifCount} unread)`
+                  : 'Notifications'
+              }
             >
               <Bell size={20} strokeWidth={2} aria-hidden="true" />
+              {unreadNotifCount > 0 ? (
+                <span className="topbar-bell-count" aria-hidden="true">
+                  {unreadNotifCount > 9 ? '9+' : unreadNotifCount}
+                </span>
+              ) : null}
             </NavLink>
           ) : (
             <Link to="/login" className="topbar-signin">

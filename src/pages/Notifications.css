@@ -1,0 +1,78 @@
+.notif-page {
+  padding-block: 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.notif-title {
+  font-size: var(--text-2xl);
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notif-card {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--midnight-15);
+  background-color: var(--surface);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notif-card-unread {
+  background-color: var(--buttermilk-soft);
+  border-color: var(--midnight);
+}
+
+.notif-card-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.notif-card-title {
+  font-weight: 600;
+}
+
+.notif-card-body {
+  font-size: var(--text-sm);
+  color: var(--midnight-75);
+}
+
+.notif-card-time {
+  font-size: 0.75rem;
+  color: var(--midnight-75);
+}
+
+.notif-dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background-color: var(--midnight);
+}
+
+@media (min-width: 640px) {
+  .notif-page {
+    padding-block: 24px 48px;
+  }
+}
