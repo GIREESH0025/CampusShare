@@ -45,27 +45,38 @@ export async function fetchInboxConversations(userId) {
   const rows = conversations || []
   if (!rows.length) return []
 
-  const itemIds = [...new Set(rows.map((c) => c.item_id))]
+  const itemIds = [...new Set(rows.map((c) => c.item_id).filter(Boolean))]
+  const wantedIds = [...new Set(rows.map((c) => c.wanted_post_id).filter(Boolean))]
   const otherIds = [
     ...new Set(rows.map((c) => (c.owner_id === userId ? c.seeker_id : c.owner_id))),
   ]
 
-  const [{ data: items }, { data: profiles }] = await Promise.all([
-    supabase
-      .from('items')
-      .select('id, title, listing_type, price, status, photos')
-      .in('id', itemIds),
+  const [{ data: items }, { data: wantedPosts }, { data: profiles }] = await Promise.all([
+    itemIds.length
+      ? supabase
+          .from('items')
+          .select('id, title, listing_type, price, status, photos')
+          .in('id', itemIds)
+      : Promise.resolve({ data: [] }),
+    wantedIds.length
+      ? supabase
+          .from('wanted_posts')
+          .select('id, title, status')
+          .in('id', wantedIds)
+      : Promise.resolve({ data: [] }),
     supabase.from('profiles').select('id, full_name').in('id', otherIds),
   ])
 
   const itemMap = Object.fromEntries((items || []).map((item) => [item.id, item]))
+  const wantedMap = Object.fromEntries((wantedPosts || []).map((w) => [w.id, w]))
   const profileMap = Object.fromEntries((profiles || []).map((p) => [p.id, p]))
 
   return rows.map((conv) => {
     const otherId = conv.owner_id === userId ? conv.seeker_id : conv.owner_id
     return {
       ...conv,
-      item: itemMap[conv.item_id] || null,
+      item: conv.item_id ? itemMap[conv.item_id] || null : null,
+      wantedPost: conv.wanted_post_id ? wantedMap[conv.wanted_post_id] || null : null,
       otherUser: profileMap[otherId] || { id: otherId, full_name: 'Student' },
       unread: isConversationUnread(conv, userId),
     }
@@ -89,13 +100,22 @@ export async function fetchChatThread(conversationId, userId) {
   const otherId =
     conversation.owner_id === userId ? conversation.seeker_id : conversation.owner_id
 
-  const [{ data: item }, { data: otherUser }, { data: messages, error: msgError }] =
+  const [{ data: item }, { data: wantedPost }, { data: otherUser }, { data: messages, error: msgError }] =
     await Promise.all([
-      supabase
-        .from('items')
-        .select('id, owner_id, title, listing_type, price, swap_wanted, status, reserved_for, photos')
-        .eq('id', conversation.item_id)
-        .maybeSingle(),
+      conversation.item_id
+        ? supabase
+            .from('items')
+            .select('id, owner_id, title, listing_type, price, swap_wanted, status, reserved_for, photos')
+            .eq('id', conversation.item_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      conversation.wanted_post_id
+        ? supabase
+            .from('wanted_posts')
+            .select('id, user_id, title, category, needed_by, status')
+            .eq('id', conversation.wanted_post_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
       supabase
         .from('profiles')
         .select('id, full_name, year, department')
@@ -113,6 +133,7 @@ export async function fetchChatThread(conversationId, userId) {
   return {
     conversation,
     item: item || null,
+    wantedPost: wantedPost || null,
     otherUser: otherUser || { id: otherId, full_name: 'Student' },
     messages: messages || [],
   }

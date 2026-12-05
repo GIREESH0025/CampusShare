@@ -116,7 +116,8 @@ export function Chats() {
 
                   <div className="inbox-top">
                     <span className="inbox-item-title">
-                      {conv.item?.title || 'Listing'}
+                      {conv.item?.title ||
+                        (conv.wantedPost ? `Wanted: ${conv.wantedPost.title}` : 'Chat')}
                     </span>
                     {conv.item?.status && conv.item.status !== 'available' ? (
                       <StatusBadge status={conv.item.status} />

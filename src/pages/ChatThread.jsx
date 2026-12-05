@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { ArrowLeft, Package, Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Button } from '../components/Button.jsx'
+import { ChatHeader } from '../components/ChatHeader.jsx'
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
 import { MessageBubble } from '../components/MessageBubble.jsx'
@@ -9,9 +10,7 @@ import { OfferCard } from '../components/OfferCard.jsx'
 import { OfferSheet } from '../components/OfferSheet.jsx'
 import { ReviewSheet } from '../components/ReviewSheet.jsx'
 import { Spinner } from '../components/Spinner.jsx'
-import { StatusBadge } from '../components/StatusBadge.jsx'
 import { Toast } from '../components/Toast.jsx'
-import { TypeBadge } from '../components/TypeBadge.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useUnread } from '../context/UnreadContext.jsx'
 import {
@@ -44,6 +43,7 @@ export function ChatThread() {
 
   const [conversation, setConversation] = useState(null)
   const [item, setItem] = useState(null)
+  const [wantedPost, setWantedPost] = useState(null)
   const [otherUser, setOtherUser] = useState(null)
   const [messages, setMessages] = useState([])
   const [offers, setOffers] = useState([])
@@ -73,12 +73,12 @@ export function ChatThread() {
       } else {
         setConversation(data.conversation)
         setItem(data.item)
+        setWantedPost(data.wantedPost)
         setOtherUser(data.otherUser)
         setMessages(data.messages)
         setOffers(offerRows)
         if (data.item?.status === 'taken') {
-          const reviewed = await hasUserReviewedItem(data.item.id, user.id)
-          setAlreadyReviewed(reviewed)
+          setAlreadyReviewed(await hasUserReviewedItem(data.item.id, user.id))
         } else {
           setAlreadyReviewed(false)
         }
@@ -115,12 +115,7 @@ export function ChatThread() {
       .channel(`chat-${id}`)
       .on(
         'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `conversation_id=eq.${id}`,
-        },
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${id}` },
         async (payload) => {
           const incoming = payload.new
           if (!incoming) return
@@ -135,21 +130,15 @@ export function ChatThread() {
       )
       .on(
         'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'offers',
-          filter: `conversation_id=eq.${id}`,
-        },
+        { event: '*', schema: 'public', table: 'offers', filter: `conversation_id=eq.${id}` },
         (payload) => {
           const updated = payload.new
           if (!updated) return
-          setOffers((prev) => {
-            const exists = prev.some((o) => o.id === updated.id)
-            return exists
+          setOffers((prev) =>
+            prev.some((o) => o.id === updated.id)
               ? prev.map((o) => (o.id === updated.id ? updated : o))
-              : [...prev, updated]
-          })
+              : [...prev, updated],
+          )
         },
       )
       .subscribe()
@@ -166,16 +155,9 @@ export function ChatThread() {
       .channel(`chat-item-${item.id}`)
       .on(
         'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'items',
-          filter: `id=eq.${item.id}`,
-        },
+        { event: 'UPDATE', schema: 'public', table: 'items', filter: `id=eq.${item.id}` },
         (payload) => {
-          if (payload.new) {
-            setItem((prev) => ({ ...prev, ...payload.new }))
-          }
+          if (payload.new) setItem((prev) => ({ ...prev, ...payload.new }))
         },
       )
       .subscribe()
@@ -228,8 +210,7 @@ export function ChatThread() {
         setToast({ type: 'success', message: 'Offer sent.' })
       }
       setOfferSheet({ open: false, mode: 'offer', offer: null })
-      const nextOffers = await fetchConversationOffers(id)
-      setOffers(nextOffers)
+      setOffers(await fetchConversationOffers(id))
     } catch (err) {
       setToast({ type: 'error', message: err.message || 'Could not send offer.' })
     } finally {
@@ -254,8 +235,7 @@ export function ChatThread() {
     setOfferBusy(true)
     try {
       await rejectOffer(offer.id)
-      const nextOffers = await fetchConversationOffers(id)
-      setOffers(nextOffers)
+      setOffers(await fetchConversationOffers(id))
     } catch (err) {
       setToast({ type: 'error', message: err.message || 'Could not update offer.' })
     } finally {
@@ -291,11 +271,7 @@ export function ChatThread() {
         <EmptyState
           title="Could not open chat"
           body={error}
-          action={
-            <Button variant="primary" onClick={loadThread}>
-              Retry
-            </Button>
-          }
+          action={<Button variant="primary" onClick={loadThread}>Retry</Button>}
         />
       </section>
     )
@@ -307,11 +283,7 @@ export function ChatThread() {
         <EmptyState
           title="Conversation not found"
           body="You do not have access to this conversation."
-          action={
-            <Link to="/chats" className="btn btn-primary">
-              Back to chats
-            </Link>
-          }
+          action={<Link to="/chats" className="btn btn-primary">Back to chats</Link>}
         />
       </section>
     )
@@ -325,8 +297,10 @@ export function ChatThread() {
     item?.status === 'reserved' && item?.reserved_for === conversation.seeker_id
   const isReservedElsewhere =
     item?.status === 'reserved' && item?.reserved_for !== conversation.seeker_id
-  const itemClosed = item?.status === 'taken' || item?.status === 'removed'
-  const thumb = item?.photos?.[0]
+  const threadClosed =
+    item?.status === 'taken' ||
+    item?.status === 'removed' ||
+    wantedPost?.status === 'closed'
   const offerButtonLabel =
     item?.listing_type === 'free'
       ? 'Request item'
@@ -336,45 +310,7 @@ export function ChatThread() {
 
   return (
     <div className="chat-page">
-      <div className="chat-top">
-        <div className="container chat-top-inner">
-          <div className="chat-peer-row">
-            <div className="chat-peer-left">
-              <Link to="/chats" className="chat-back-btn" aria-label="Back to chats">
-                <ArrowLeft size={20} aria-hidden="true" />
-              </Link>
-              <Link to={`/users/${otherUser?.id}`} className="chat-peer-link">
-                {otherUser?.full_name || 'Student'}
-              </Link>
-            </div>
-          </div>
-
-          <p className="chat-retention-note">
-            Messages are deleted 7 days after the last message.
-          </p>
-
-          {item ? (
-            <Link to={`/items/${item.id}`} className="chat-item-bar">
-              <div className="chat-item-thumb">
-                {thumb ? (
-                  <img src={thumb} alt={item.title} />
-                ) : (
-                  <Package size={18} aria-hidden="true" />
-                )}
-              </div>
-              <div className="chat-item-info">
-                <span className="chat-item-title">{item.title}</span>
-                <span className="chat-item-badges">
-                  <TypeBadge type={item.listing_type} price={item.price} />
-                  {item.status !== 'available' ? (
-                    <StatusBadge status={item.status} />
-                  ) : null}
-                </span>
-              </div>
-            </Link>
-          ) : null}
-        </div>
-      </div>
+      <ChatHeader otherUser={otherUser} item={item} wantedPost={wantedPost} />
 
       <div className="chat-messages-scroll">
         <div className="container chat-messages-list">
@@ -396,19 +332,13 @@ export function ChatThread() {
                     itemAvailable={itemAvailable}
                     busy={offerBusy}
                     onAccept={handleAccept}
-                    onCounter={(o) =>
-                      setOfferSheet({ open: true, mode: 'counter', offer: o })
-                    }
+                    onCounter={(o) => setOfferSheet({ open: true, mode: 'counter', offer: o })}
                     onReject={handleReject}
                   />
                 )
               }
               return (
-                <MessageBubble
-                  key={msg.id}
-                  message={msg}
-                  isOwn={msg.sender_id === user?.id}
-                />
+                <MessageBubble key={msg.id} message={msg} isOwn={msg.sender_id === user?.id} />
               )
             })
           )}
@@ -433,25 +363,15 @@ export function ChatThread() {
         <div className="chat-action-strip">
           <div className="container chat-action-strip-inner">
             <span className="chat-action-text">
-              {isOwner
-                ? `Reserved for ${otherUser?.full_name || 'buyer'}`
-                : 'Reserved for you'}
+              {isOwner ? `Reserved for ${otherUser?.full_name || 'buyer'}` : 'Reserved for you'}
             </span>
             <div className="chat-action-buttons">
               {isOwner ? (
-                <Button
-                  variant="primary"
-                  disabled={offerBusy}
-                  onClick={() => setConfirmAction('taken')}
-                >
+                <Button variant="primary" disabled={offerBusy} onClick={() => setConfirmAction('taken')}>
                   Mark as taken
                 </Button>
               ) : null}
-              <Button
-                variant="secondary"
-                disabled={offerBusy}
-                onClick={() => setConfirmAction('cancel')}
-              >
+              <Button variant="secondary" disabled={offerBusy} onClick={() => setConfirmAction('cancel')}>
                 Cancel reservation
               </Button>
             </div>
@@ -460,9 +380,7 @@ export function ChatThread() {
       ) : isReservedElsewhere ? (
         <div className="chat-action-strip">
           <div className="container chat-action-strip-inner">
-            <span className="chat-action-text">
-              This item is reserved for someone else.
-            </span>
+            <span className="chat-action-text">This item is reserved for someone else.</span>
           </div>
         </div>
       ) : item?.status === 'taken' &&
@@ -471,9 +389,7 @@ export function ChatThread() {
         <div className="chat-action-strip">
           <div className="container chat-action-strip-inner">
             <span className="chat-action-text">Handover complete.</span>
-            <Button variant="primary" onClick={() => setReviewOpen(true)}>
-              Rate deal
-            </Button>
+            <Button variant="primary" onClick={() => setReviewOpen(true)}>Rate deal</Button>
           </div>
         </div>
       ) : null}
@@ -481,15 +397,13 @@ export function ChatThread() {
       <div className="chat-composer-bar">
         <div className="container">
           <form className="chat-composer-form" onSubmit={handleSend}>
-            <label htmlFor={inputId} className="sr-only">
-              Message
-            </label>
+            <label htmlFor={inputId} className="sr-only">Message</label>
             <input
               id={inputId}
               type="text"
               className="chat-composer-input"
               placeholder={
-                itemClosed
+                threadClosed
                   ? 'This conversation is closed'
                   : isBlocked
                     ? 'This account has been blocked'
@@ -497,23 +411,19 @@ export function ChatThread() {
               }
               maxLength={MAX_MESSAGE_LEN}
               value={text}
-              disabled={sending || itemClosed || isBlocked}
+              disabled={sending || threadClosed || isBlocked}
               onChange={(event) => setText(event.target.value)}
             />
             <button
               type="submit"
               className="chat-send-btn"
               aria-label="Send message"
-              disabled={sending || itemClosed || isBlocked || !text.trim()}
+              disabled={sending || threadClosed || isBlocked || !text.trim()}
             >
               <Send size={18} aria-hidden="true" />
             </button>
           </form>
-          {sendError ? (
-            <p className="chat-composer-error" role="alert">
-              {sendError}
-            </p>
-          ) : null}
+          {sendError ? <p className="chat-composer-error" role="alert">{sendError}</p> : null}
         </div>
       </div>
 
@@ -529,11 +439,7 @@ export function ChatThread() {
 
       <ConfirmDialog
         open={Boolean(confirmAction)}
-        title={
-          confirmAction === 'taken'
-            ? 'Mark item as taken?'
-            : 'Cancel reservation?'
-        }
+        title={confirmAction === 'taken' ? 'Mark item as taken?' : 'Cancel reservation?'}
         message={
           confirmAction === 'taken'
             ? 'Confirm that you handed over the item on campus.'
@@ -557,11 +463,7 @@ export function ChatThread() {
         }}
       />
 
-      <Toast
-        message={toast?.message}
-        type={toast?.type}
-        onClose={() => setToast(null)}
-      />
+      <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
     </div>
   )
 }
