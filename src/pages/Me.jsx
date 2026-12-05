@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Handshake, LogOut, Package, Shield, Star } from 'lucide-react'
+import { Handshake, LogOut, Package, Pencil, Shield, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '../components/Button.jsx'
 import { Chips } from '../components/Chips.jsx'
+import { EditProfileSheet } from '../components/EditProfileSheet.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
 import { ItemCard } from '../components/ItemCard.jsx'
 import { Spinner } from '../components/Spinner.jsx'
+import { Toast } from '../components/Toast.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
   fetchMyDeals,
@@ -29,9 +31,11 @@ const STATUS_FILTERS = [
 ]
 
 export function Me() {
-  const { user, profile, isAdmin, signOut } = useAuth()
+  const { user, profile, isAdmin, refreshProfile, signOut } = useAuth()
   const [activeTab, setActiveTab] = useState('listings')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [editOpen, setEditOpen] = useState(false)
+  const [toast, setToast] = useState(null)
 
   const [listings, setListings] = useState([])
   const [deals, setDeals] = useState([])
@@ -95,6 +99,11 @@ export function Me() {
         </div>
 
         <div className="profile-actions">
+          <Button variant="secondary" onClick={() => setEditOpen(true)}>
+            <Pencil size={16} aria-hidden="true" />
+            <span>Edit profile</span>
+          </Button>
+
           {isAdmin ? (
             <Link to="/admin" className="btn btn-secondary">
               <Shield size={16} aria-hidden="true" />
@@ -190,6 +199,23 @@ export function Me() {
           ))}
         </div>
       )}
+
+      <EditProfileSheet
+        open={editOpen}
+        userId={user?.id}
+        profile={profile}
+        onClose={() => setEditOpen(false)}
+        onSaved={async () => {
+          await refreshProfile()
+          setToast({ type: 'success', message: 'Profile updated.' })
+        }}
+      />
+
+      <Toast
+        message={toast?.message}
+        type={toast?.type}
+        onClose={() => setToast(null)}
+      />
     </section>
   )
 }

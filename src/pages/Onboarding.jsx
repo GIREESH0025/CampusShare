@@ -4,25 +4,15 @@ import { Button } from '../components/Button.jsx'
 import { Chips } from '../components/Chips.jsx'
 import { Field } from '../components/Field.jsx'
 import { PublicFooter } from '../components/PublicFooter.jsx'
+import {
+  RESIDENCE_OPTIONS,
+  validateProfileFields,
+  YEAR_OPTIONS,
+} from '../config/profile.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { consumeNextPath } from '../lib/authRedirect.js'
 import { supabase } from '../lib/supabase.js'
 import './Login.css'
-
-const YEAR_OPTIONS = [
-  '1st year',
-  '2nd year',
-  '3rd year',
-  '4th year',
-  'PG',
-  'PhD',
-  'Other',
-]
-
-const RESIDENCE_OPTIONS = [
-  { value: 'hostel', label: 'Hostel' },
-  { value: 'day_scholar', label: 'Day scholar' },
-]
 
 export function Onboarding() {
   const { user, profile, refreshProfile, signOut } = useAuth()
@@ -39,30 +29,10 @@ export function Onboarding() {
   const [submitError, setSubmitError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  function validate() {
-    const nextErrors = {}
-    const cleanName = fullName.trim()
-    const cleanDept = department.trim()
-
-    if (cleanName.length < 2 || cleanName.length > 80) {
-      nextErrors.fullName = 'Enter your name (2 to 80 characters).'
-    }
-    if (!YEAR_OPTIONS.includes(year)) {
-      nextErrors.year = 'Choose your year.'
-    }
-    if (cleanDept.length < 2 || cleanDept.length > 80) {
-      nextErrors.department = 'Enter your department (for example, CSE or ECE).'
-    }
-    if (residence !== 'hostel' && residence !== 'day_scholar') {
-      nextErrors.residence = 'Choose hostel or day scholar.'
-    }
-    return nextErrors
-  }
-
   async function handleSubmit(event) {
     event.preventDefault()
     setSubmitError('')
-    const nextErrors = validate()
+    const nextErrors = validateProfileFields({ fullName, year, department, residence })
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
