@@ -1,6 +1,12 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { AppShell } from './components/AppShell.jsx'
+import {
+  RequireAdmin,
+  RequireAuth,
+  RequireOnboarding,
+  RequirePublicBrowse,
+} from './components/RouteGuards.jsx'
 import { Landing } from './pages/Landing.jsx'
 import { Login } from './pages/Login.jsx'
 import { Onboarding } from './pages/Onboarding.jsx'
@@ -23,7 +29,7 @@ function NotFound() {
   return (
     <main className="container" style={{ paddingBlock: '32px' }}>
       <h1>Page not found</h1>
-      <p style={{ marginTop: '8px', color: 'var(--midnight-70)' }}>
+      <p style={{ marginTop: '8px', color: 'var(--midnight-75)' }}>
         That page does not exist.
       </p>
       <div style={{ marginTop: '20px' }}>
@@ -42,23 +48,34 @@ function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/rules" element={<Rules />} />
           <Route path="/privacy" element={<Privacy />} />
 
+          <Route element={<RequireOnboarding />}>
+            <Route path="/onboarding" element={<Onboarding />} />
+          </Route>
+
           <Route element={<AppShell />}>
-            <Route path="/home" element={<Home />} />
-            <Route path="/items/new" element={<NewItem />} />
-            <Route path="/items/:id" element={<ItemDetail />} />
-            <Route path="/items/:id/edit" element={<EditItem />} />
-            <Route path="/chats" element={<Chats />} />
-            <Route path="/chats/:id" element={<ChatThread />} />
-            <Route path="/wanted" element={<Wanted />} />
-            <Route path="/wanted/new" element={<NewWanted />} />
-            <Route path="/me" element={<Me />} />
-            <Route path="/users/:id" element={<PublicProfile />} />
-            <Route path="/notifications" element={<Notifications />} />
-            <Route path="/admin/*" element={<Admin />} />
+            <Route element={<RequirePublicBrowse />}>
+              <Route path="/home" element={<Home />} />
+              <Route path="/wanted" element={<Wanted />} />
+            </Route>
+
+            <Route element={<RequireAuth />}>
+              <Route path="/items/new" element={<NewItem />} />
+              <Route path="/items/:id" element={<ItemDetail />} />
+              <Route path="/items/:id/edit" element={<EditItem />} />
+              <Route path="/chats" element={<Chats />} />
+              <Route path="/chats/:id" element={<ChatThread />} />
+              <Route path="/wanted/new" element={<NewWanted />} />
+              <Route path="/me" element={<Me />} />
+              <Route path="/users/:id" element={<PublicProfile />} />
+              <Route path="/notifications" element={<Notifications />} />
+            </Route>
+
+            <Route element={<RequireAdmin />}>
+              <Route path="/admin/*" element={<Admin />} />
+            </Route>
           </Route>
 
           <Route path="*" element={<NotFound />} />

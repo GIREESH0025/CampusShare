@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { PublicHeader } from '../components/PublicHeader.jsx'
 import { PublicFooter } from '../components/PublicFooter.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { COLLEGE } from '../config/college.js'
 import './Landing.css'
 
@@ -24,7 +25,14 @@ const STEPS = [
 ]
 
 export function Landing() {
+  const { user, profileComplete, isBlocked, loading } = useAuth()
   const [heroMissing, setHeroMissing] = useState(false)
+
+  if (!loading && user) {
+    if (isBlocked) return <Navigate to="/login" replace />
+    if (!profileComplete) return <Navigate to="/onboarding" replace />
+    return <Navigate to="/home" replace />
+  }
 
   return (
     <div className="public-page">

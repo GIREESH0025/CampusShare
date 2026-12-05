@@ -1,8 +1,11 @@
 import { NavLink, Link } from 'react-router-dom'
 import { Bell, Plus } from 'lucide-react'
+import { useAuth } from '../context/AuthContext.jsx'
 import './nav.css'
 
 export function TopBar() {
+  const { user } = useAuth()
+
   return (
     <header className="topbar">
       <div className="container topbar-inner">
@@ -30,13 +33,19 @@ export function TopBar() {
         </nav>
 
         <div className="topbar-actions">
-          <NavLink
-            to="/notifications"
-            className="topbar-bell"
-            aria-label="Notifications"
-          >
-            <Bell size={20} strokeWidth={2} aria-hidden="true" />
-          </NavLink>
+          {user ? (
+            <NavLink
+              to="/notifications"
+              className="topbar-bell"
+              aria-label="Notifications"
+            >
+              <Bell size={20} strokeWidth={2} aria-hidden="true" />
+            </NavLink>
+          ) : (
+            <Link to="/login" className="topbar-signin">
+              Sign in
+            </Link>
+          )}
         </div>
       </div>
     </header>

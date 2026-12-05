@@ -71,6 +71,25 @@
   color: var(--midnight);
 }
 
+.topbar-signin {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--midnight-15);
+  background-color: var(--surface);
+  color: var(--midnight);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.topbar-signin:hover {
+  background-color: var(--buttermilk);
+}
+
 /* Mobile BottomNav */
 .bottom-nav {
   position: fixed;
