@@ -26,10 +26,27 @@ const CATEGORY_META = {
   Other: { Icon: Package, tone: 'other' },
 }
 
+function formatTimeAgo(dateStr) {
+  if (!dateStr) return ''
+  const diffMs = Date.now() - new Date(dateStr).getTime()
+  if (Number.isNaN(diffMs) || diffMs < 60000) return 'just now'
+  const mins = Math.floor(diffMs / 60000)
+  if (mins < 60) return mins === 1 ? '1 min ago' : `${mins} mins ago`
+  const hours = Math.floor(mins / 60)
+  if (hours < 24) return hours === 1 ? '1 hr ago' : `${hours} hrs ago`
+  const days = Math.floor(hours / 24)
+  if (days < 30) return days === 1 ? '1 day ago' : `${days} days ago`
+  const months = Math.floor(days / 30)
+  return months === 1 ? '1 month ago' : `${months} months ago`
+}
+
 export function ItemCard({ item, showStatus = true }) {
   const coverUrl = item.photos?.[0] || ''
   const { Icon: CategoryIcon, tone } =
     CATEGORY_META[item.category] || CATEGORY_META.Other
+  const postedAgo = formatTimeAgo(item.created_at)
+  const ownerYear = item.owner_year || item.owner?.year || ''
+  const subMeta = [postedAgo, ownerYear].filter(Boolean).join(' · ')
 
   return (
     <Link to={`/items/${item.id}`} className="item-card">
@@ -60,6 +77,7 @@ export function ItemCard({ item, showStatus = true }) {
 
       <div className="item-card-body">
         <h2 className="item-card-title">{item.title}</h2>
+        {subMeta ? <p className="item-card-submeta">{subMeta}</p> : null}
         <div className="item-card-meta">
           <TypeBadge type={item.listing_type} price={item.price} />
           <span className="item-card-condition">{item.condition}</span>

@@ -48,7 +48,7 @@ export async function fetchListings({
   let query = supabase
     .from('items')
     .select(
-      'id, owner_id, title, category, listing_type, price, swap_wanted, condition, photos, status, created_at',
+      'id, owner_id, title, category, listing_type, price, swap_wanted, condition, photos, status, created_at, owner:profiles!items_owner_id_fkey(year)',
     )
     .in('status', ['available', 'reserved'])
     .order('created_at', { ascending: false })
