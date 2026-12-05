@@ -11,12 +11,13 @@ import { StatusBadge } from '../components/StatusBadge.jsx'
 import { Toast } from '../components/Toast.jsx'
 import { TypeBadge } from '../components/TypeBadge.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { startConversation } from '../lib/chatApi.js'
 import {
   deleteItemListing,
   fetchItemById,
   setItemVisibility,
 } from '../lib/itemsApi.js'
-import { startConversation } from '../lib/chatApi.js'
+import { cancelReservation, markTaken } from '../lib/offersApi.js'
 import './ItemDetail.css'
 
 export function ItemDetail() {
@@ -29,7 +30,7 @@ export function ItemDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [toast, setToast] = useState(null)
-  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmMode, setConfirmMode] = useState(null) // 'delete' | 'taken' | 'cancel'
   const [ownerBusy, setOwnerBusy] = useState(false)
   const [chatBusy, setChatBusy] = useState(false)
 
@@ -73,25 +74,38 @@ export function ItemDetail() {
     }
   }
 
-  async function handleDelete() {
-    if (!item || !user) return
+  async function handleConfirmed() {
+    if (!item || !user || !confirmMode) return
     setOwnerBusy(true)
     try {
-      await deleteItemListing({ userId: user.id, item })
-      navigate('/me', { replace: true })
+      if (confirmMode === 'delete') {
+        await deleteItemListing({ userId: user.id, item })
+        navigate('/me', { replace: true })
+        return
+      }
+      if (confirmMode === 'taken') {
+        await markTaken(item.id)
+        setToast({ type: 'success', message: 'Item marked as taken.' })
+      } else if (confirmMode === 'cancel') {
+        await cancelReservation(item.id)
+        setToast({ type: 'success', message: 'Reservation cancelled.' })
+      }
+      setConfirmMode(null)
+      await loadDetail()
     } catch (err) {
+      setConfirmMode(null)
+      setToast({ type: 'error', message: err.message || 'Action failed.' })
+    } finally {
       setOwnerBusy(false)
-      setConfirmDelete(false)
-      setToast({ type: 'error', message: err.message || 'Could not delete listing.' })
     }
   }
 
-  async function handleStartChat() {
+  async function handleOpenChat(openOffer = false) {
     if (!item || chatBusy) return
     setChatBusy(true)
     try {
       const conversationId = await startConversation(item.id)
-      navigate(`/chats/${conversationId}`)
+      navigate(`/chats/${conversationId}${openOffer ? '?offer=1' : ''}`)
     } catch (err) {
       setToast({ type: 'error', message: err.message || 'Could not open chat.' })
       setChatBusy(false)
@@ -133,6 +147,29 @@ export function ItemDetail() {
   }
 
   const isOwner = user?.id === item.owner_id
+  const isReservedBuyer = user?.id === item.reserved_for
+
+  const confirmConfig =
+    confirmMode === 'delete'
+      ? {
+          title: 'Delete this listing?',
+          message: 'This removes the item and its photos permanently.',
+          confirmLabel: 'Delete',
+          destructive: true,
+        }
+      : confirmMode === 'taken'
+        ? {
+            title: 'Mark item as taken?',
+            message: 'Confirm that you handed over the item on campus.',
+            confirmLabel: 'Mark taken',
+            destructive: false,
+          }
+        : {
+            title: 'Cancel reservation?',
+            message: 'The item will become available for other students again.',
+            confirmLabel: 'Cancel reservation',
+            destructive: true,
+          }
 
   return (
     <section className="container detail-page">
@@ -206,15 +243,19 @@ export function ItemDetail() {
           <ItemDetailActions
             item={item}
             isOwner={isOwner}
+            isReservedBuyer={isReservedBuyer}
             ownerBusy={ownerBusy}
             chatBusy={chatBusy}
             onToggleHide={handleToggleHide}
-            onOpenDelete={() => setConfirmDelete(true)}
-            onStartChat={handleStartChat}
+            onOpenDelete={() => setConfirmMode('delete')}
+            onMarkTaken={() => setConfirmMode('taken')}
+            onCancelReservation={() => setConfirmMode('cancel')}
+            onStartChat={() => handleOpenChat(false)}
+            onOpenOffer={() => handleOpenChat(true)}
             onPlaceholder={(label) =>
               setToast({
                 type: 'info',
-                message: `${label} will be active once offers and reports are wired.`,
+                message: `${label} will be wired in Phase 8.`,
               })
             }
           />
@@ -222,14 +263,14 @@ export function ItemDetail() {
       </div>
 
       <ConfirmDialog
-        open={confirmDelete}
-        title="Delete this listing?"
-        message="This removes the item and its photos permanently."
-        confirmLabel="Delete"
-        destructive
+        open={Boolean(confirmMode)}
+        title={confirmConfig.title}
+        message={confirmConfig.message}
+        confirmLabel={confirmConfig.confirmLabel}
+        destructive={confirmConfig.destructive}
         busy={ownerBusy}
-        onConfirm={handleDelete}
-        onCancel={() => setConfirmDelete(false)}
+        onConfirm={handleConfirmed}
+        onCancel={() => setConfirmMode(null)}
       />
 
       <Toast

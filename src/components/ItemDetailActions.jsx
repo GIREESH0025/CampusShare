@@ -11,11 +11,15 @@ const PRIMARY_ACTION_LABEL = {
 export function ItemDetailActions({
   item,
   isOwner,
+  isReservedBuyer = false,
   ownerBusy,
   chatBusy = false,
   onToggleHide,
   onOpenDelete,
+  onMarkTaken,
+  onCancelReservation,
   onStartChat,
+  onOpenOffer,
   onPlaceholder,
 }) {
   const canOffer = item.status === 'available'
@@ -66,12 +70,18 @@ export function ItemDetailActions({
           ) : null}
 
           {item.status === 'reserved' ? (
-            <Button
-              variant="primary"
-              onClick={() => onPlaceholder('Mark as taken')}
-            >
-              Mark as taken
-            </Button>
+            <>
+              <Button variant="primary" disabled={ownerBusy} onClick={onMarkTaken}>
+                Mark as taken
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={ownerBusy}
+                onClick={onCancelReservation}
+              >
+                Cancel reservation
+              </Button>
+            </>
           ) : null}
         </div>
       </div>
@@ -84,27 +94,51 @@ export function ItemDetailActions({
         {!canOffer ? (
           <p className="detail-meta-line">
             {item.status === 'reserved'
-              ? 'This item is reserved for someone else.'
+              ? isReservedBuyer
+                ? 'Reserved for you.'
+                : 'This item is reserved for someone else.'
               : 'This item is no longer available.'}
           </p>
         ) : null}
 
         <div className="detail-action-row">
-          <Button
-            variant="primary"
-            disabled={!canOffer}
-            onClick={() => onPlaceholder(primaryLabel)}
-          >
-            {primaryLabel}
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={!canOffer || chatBusy}
-            onClick={onStartChat}
-          >
-            <MessageSquare size={18} aria-hidden="true" />
-            <span>{chatBusy ? 'Opening...' : 'Chat'}</span>
-          </Button>
+          {isReservedBuyer && item.status === 'reserved' ? (
+            <>
+              <Button
+                variant="primary"
+                disabled={chatBusy}
+                onClick={onStartChat}
+              >
+                <MessageSquare size={18} aria-hidden="true" />
+                <span>{chatBusy ? 'Opening...' : 'Open chat'}</span>
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={ownerBusy}
+                onClick={onCancelReservation}
+              >
+                Cancel reservation
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="primary"
+                disabled={!canOffer || chatBusy}
+                onClick={onOpenOffer}
+              >
+                {primaryLabel}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={!canOffer || chatBusy}
+                onClick={onStartChat}
+              >
+                <MessageSquare size={18} aria-hidden="true" />
+                <span>{chatBusy ? 'Opening...' : 'Chat'}</span>
+              </Button>
+            </>
+          )}
         </div>
 
         <Button variant="ghost" onClick={() => onPlaceholder('Report')}>
@@ -115,26 +149,48 @@ export function ItemDetailActions({
 
       <div className="detail-sticky-bar">
         <div className="detail-sticky-inner">
-          <Button
-            variant="primary"
-            className="detail-sticky-primary"
-            disabled={!canOffer}
-            onClick={() => onPlaceholder(primaryLabel)}
-          >
-            {canOffer
-              ? primaryLabel
-              : item.status === 'reserved'
-                ? 'Reserved'
-                : 'Unavailable'}
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={!canOffer || chatBusy}
-            aria-label="Chat with owner"
-            onClick={onStartChat}
-          >
-            <MessageSquare size={18} aria-hidden="true" />
-          </Button>
+          {isReservedBuyer && item.status === 'reserved' ? (
+            <>
+              <Button
+                variant="primary"
+                className="detail-sticky-primary"
+                disabled={chatBusy}
+                onClick={onStartChat}
+              >
+                Open chat
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={ownerBusy}
+                onClick={onCancelReservation}
+              >
+                Cancel
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="primary"
+                className="detail-sticky-primary"
+                disabled={!canOffer || chatBusy}
+                onClick={onOpenOffer}
+              >
+                {canOffer
+                  ? primaryLabel
+                  : item.status === 'reserved'
+                    ? 'Reserved'
+                    : 'Unavailable'}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={!canOffer || chatBusy}
+                aria-label="Chat with owner"
+                onClick={onStartChat}
+              >
+                <MessageSquare size={18} aria-hidden="true" />
+              </Button>
+            </>
+          )}
           <Button
             variant="ghost"
             aria-label="Report listing"
