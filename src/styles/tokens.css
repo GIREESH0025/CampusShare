@@ -1,0 +1,27 @@
+:root {
+  --buttermilk: #FFF2BA;            /* page background */
+  --buttermilk-soft: #FFF8D6;       /* cards, inputs */
+  --buttermilk-deep: #F2E39A;       /* hover, dividers, placeholders */
+  --midnight: #0F3C65;              /* text, primary buttons, pills */
+  --midnight-70: rgba(15, 60, 101, 0.7);   /* secondary text */
+  --midnight-12: rgba(15, 60, 101, 0.12);  /* borders */
+  --danger: #A3322B;                /* errors and destructive actions only */
+
+  --radius: 12px;
+  --radius-pill: 999px;
+  --radius-highlight: 14px;
+
+  --font-heading: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-body: 'Instrument Sans Variable', 'Instrument Sans', sans-serif;
+
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.5rem;     /* 24px */
+  --text-2xl: 2rem;      /* 32px */
+  --text-hero: clamp(2.5rem, 6vw, 4.5rem);
+
+  --container-max: 1100px;
+  --tap-min: 44px;
+  --shadow-line: 0 1px 0 var(--midnight-12);
+}
