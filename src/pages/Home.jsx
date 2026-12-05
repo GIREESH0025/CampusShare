@@ -138,12 +138,14 @@ export function Home() {
           </button>
         </div>
 
-        <Chips
-          label="Categories"
-          options={CATEGORY_OPTIONS}
-          value={category}
-          onChange={setCategory}
-        />
+        <div className="home-chips">
+          <Chips
+            label="Categories"
+            options={CATEGORY_OPTIONS}
+            value={category}
+            onChange={setCategory}
+          />
+        </div>
       </div>
 
       {loading ? (

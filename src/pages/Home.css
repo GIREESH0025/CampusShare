@@ -84,6 +84,12 @@
   border-color: var(--midnight);
 }
 
+.home-chips .chips-row {
+  padding-right: 24px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+}
+
 .home-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -121,6 +127,14 @@
 @media (min-width: 640px) {
   .home-page {
     padding-block: 24px 40px;
+  }
+
+  .home-chips .chips-row {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-right: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .home-grid {
