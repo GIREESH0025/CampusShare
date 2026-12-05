@@ -19,8 +19,8 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--midnight-15);
+  background-color: var(--cream);
+  border-bottom: 1px solid var(--midnight-12);
 }
 
 .topbar-inner {
