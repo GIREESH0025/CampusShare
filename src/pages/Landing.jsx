@@ -35,8 +35,9 @@ export function Landing() {
           <div className="container hero-grid">
             <div className="hero-copy">
               <h1 className="hero-headline">
-                <span className="hero-headline-line">Give your stuff a</span>
-                <span className="hero-headline-line">
+                <span className="hero-headline-line">Give your stuff</span>
+                <span className="hero-headline-line hero-headline-accent">
+                  <span>a</span>{' '}
                   <span className="hero-highlight">second</span>
                 </span>
                 <span className="hero-headline-line">semester.</span>
@@ -48,12 +49,13 @@ export function Landing() {
                 </p>
                 <svg
                   className="hero-underline"
-                  viewBox="0 0 260 12"
+                  viewBox="0 0 320 12"
                   fill="none"
+                  preserveAspectRatio="none"
                   aria-hidden="true"
                 >
                   <path
-                    d="M2 8.5C68 2.5 178 2 258 6.5"
+                    d="M2 8.5C86 2.5 224 2 318 6.5"
                     stroke="currentColor"
                     strokeWidth="2"
                     strokeLinecap="round"
@@ -71,8 +73,7 @@ export function Landing() {
               </div>
 
               <p className="hero-college-note">
-                Made for students of {COLLEGE.name}. Sign in when you want to view
-                item details, chat, or post.
+                Made for students of {COLLEGE.name}.
               </p>
             </div>
 
