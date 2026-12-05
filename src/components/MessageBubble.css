@@ -1,0 +1,55 @@
+.msg-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 82%;
+}
+
+.msg-row-own {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.msg-row-other {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.msg-bubble {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg-bubble-own {
+  background-color: var(--midnight);
+  color: var(--buttermilk);
+  border-bottom-right-radius: 4px;
+}
+
+.msg-bubble-other {
+  background-color: var(--surface);
+  color: var(--midnight);
+  border: 1px solid var(--midnight-15);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-time {
+  margin-top: 3px;
+  font-size: 0.72rem;
+  color: var(--midnight-75);
+}
+
+.msg-system {
+  align-self: center;
+  max-width: 90%;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--buttermilk);
+  border: 1px solid var(--midnight-15);
+  color: var(--midnight);
+  font-size: var(--text-sm);
+  text-align: center;
+}

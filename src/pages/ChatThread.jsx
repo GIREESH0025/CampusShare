@@ -1,13 +1,237 @@
-import { useParams } from 'react-router-dom'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { ArrowLeft, Package, Send } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
+import { Button } from '../components/Button.jsx'
+import { EmptyState } from '../components/EmptyState.jsx'
+import { MessageBubble } from '../components/MessageBubble.jsx'
+import { Spinner } from '../components/Spinner.jsx'
+import { StatusBadge } from '../components/StatusBadge.jsx'
+import { TypeBadge } from '../components/TypeBadge.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import {
+  fetchChatThread,
+  markConversationRead,
+  sendTextMessage,
+} from '../lib/chatApi.js'
+import './ChatThread.css'
+
+const MAX_MESSAGE_LEN = 1000
 
 export function ChatThread() {
   const { id } = useParams()
+  const { user, isBlocked } = useAuth()
+  const inputId = useId()
+  const endRef = useRef(null)
+
+  const [conversation, setConversation] = useState(null)
+  const [item, setItem] = useState(null)
+  const [otherUser, setOtherUser] = useState(null)
+  const [messages, setMessages] = useState([])
+  const [text, setText] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
+
+  const loadThread = useCallback(async () => {
+    if (!user?.id) return
+    setLoading(true)
+    setError('')
+    try {
+      const data = await fetchChatThread(id, user.id)
+      if (!data) {
+        setConversation(null)
+      } else {
+        setConversation(data.conversation)
+        setItem(data.item)
+        setOtherUser(data.otherUser)
+        setMessages(data.messages)
+        markConversationRead(id)
+      }
+    } catch (err) {
+      setError(err.message || 'Could not load chat.')
+    } finally {
+      setLoading(false)
+    }
+  }, [id, user?.id])
+
+  useEffect(() => {
+    loadThread()
+  }, [loadThread])
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages.length])
+
+  async function handleSend(event) {
+    event.preventDefault()
+    setSendError('')
+
+    const clean = text.trim()
+    if (!clean) return
+    if (clean.length > MAX_MESSAGE_LEN) {
+      setSendError(`Message must stay under ${MAX_MESSAGE_LEN} characters.`)
+      return
+    }
+    if (isBlocked) {
+      setSendError('This account has been blocked.')
+      return
+    }
+
+    setSending(true)
+    try {
+      const created = await sendTextMessage({
+        conversationId: id,
+        senderId: user.id,
+        body: clean,
+      })
+      setMessages((prev) =>
+        prev.some((m) => m.id === created.id) ? prev : [...prev, created],
+      )
+      setText('')
+    } catch (err) {
+      setSendError(err.message || 'Could not send message.')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  if (loading) return <Spinner centered label="Loading conversation" />
+
+  if (error) {
+    return (
+      <section className="container" style={{ paddingBlock: '24px' }}>
+        <EmptyState
+          title="Could not open chat"
+          body={error}
+          action={
+            <Button variant="primary" onClick={loadThread}>
+              Retry
+            </Button>
+          }
+        />
+      </section>
+    )
+  }
+
+  if (!conversation) {
+    return (
+      <section className="container" style={{ paddingBlock: '24px' }}>
+        <EmptyState
+          title="Conversation not found"
+          body="You do not have access to this conversation."
+          action={
+            <Link to="/chats" className="btn btn-primary">
+              Back to chats
+            </Link>
+          }
+        />
+      </section>
+    )
+  }
+
+  const itemClosed = item?.status === 'taken' || item?.status === 'removed'
+  const thumb = item?.photos?.[0]
+
   return (
-    <section className="container" style={{ paddingBlock: '20px' }}>
-      <h1 style={{ fontSize: 'var(--text-2xl)' }}>Chat thread</h1>
-      <p style={{ marginTop: '8px', color: 'var(--midnight-70)' }}>
-        Conversation {id} placeholder.
-      </p>
-    </section>
+    <div className="chat-page">
+      <div className="chat-top">
+        <div className="container chat-top-inner">
+          <div className="chat-peer-row">
+            <div className="chat-peer-left">
+              <Link to="/chats" className="chat-back-btn" aria-label="Back to chats">
+                <ArrowLeft size={20} aria-hidden="true" />
+              </Link>
+              <Link to={`/users/${otherUser?.id}`} className="chat-peer-link">
+                {otherUser?.full_name || 'Student'}
+              </Link>
+            </div>
+          </div>
+
+          <p className="chat-retention-note">
+            Messages are deleted 7 days after the last message.
+          </p>
+
+          {item ? (
+            <Link to={`/items/${item.id}`} className="chat-item-bar">
+              <div className="chat-item-thumb">
+                {thumb ? (
+                  <img src={thumb} alt={item.title} />
+                ) : (
+                  <Package size={18} aria-hidden="true" />
+                )}
+              </div>
+              <div className="chat-item-info">
+                <span className="chat-item-title">{item.title}</span>
+                <span className="chat-item-badges">
+                  <TypeBadge type={item.listing_type} price={item.price} />
+                  {item.status !== 'available' ? (
+                    <StatusBadge status={item.status} />
+                  ) : null}
+                </span>
+              </div>
+            </Link>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="chat-messages-scroll">
+        <div className="container chat-messages-list">
+          {messages.length === 0 ? (
+            <p className="chat-empty-hint">
+              No messages yet. Say hello to arrange a campus meetup.
+            </p>
+          ) : (
+            messages.map((msg) => (
+              <MessageBubble
+                key={msg.id}
+                message={msg}
+                isOwn={msg.sender_id === user?.id}
+              />
+            ))
+          )}
+          <div ref={endRef} />
+        </div>
+      </div>
+
+      <div className="chat-composer-bar">
+        <div className="container">
+          <form className="chat-composer-form" onSubmit={handleSend}>
+            <label htmlFor={inputId} className="sr-only">
+              Message
+            </label>
+            <input
+              id={inputId}
+              type="text"
+              className="chat-composer-input"
+              placeholder={
+                itemClosed
+                  ? 'This conversation is closed'
+                  : isBlocked
+                    ? 'This account has been blocked'
+                    : 'Write a message...'
+              }
+              maxLength={MAX_MESSAGE_LEN}
+              value={text}
+              disabled={sending || itemClosed || isBlocked}
+              onChange={(event) => setText(event.target.value)}
+            />
+            <button
+              type="submit"
+              className="chat-send-btn"
+              aria-label="Send message"
+              disabled={sending || itemClosed || isBlocked || !text.trim()}
+            >
+              <Send size={18} aria-hidden="true" />
+            </button>
+          </form>
+          {sendError ? (
+            <p className="chat-composer-error" role="alert">
+              {sendError}
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </div>
   )
 }
