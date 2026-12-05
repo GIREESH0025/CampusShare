@@ -80,6 +80,55 @@
   color: var(--midnight-75);
 }
 
+.static-section {
+  padding-block: 28px 48px;
+}
+
+.static-wrap {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.static-title {
+  font-size: var(--text-2xl);
+}
+
+.static-lead {
+  font-size: var(--text-lg);
+  color: var(--midnight-75);
+}
+
+.static-card {
+  background-color: var(--surface);
+  border: 1px solid var(--midnight-15);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.static-card h2 {
+  font-size: var(--text-xl);
+}
+
+.static-list {
+  list-style: disc;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.static-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-weight: 600;
+}
+
 @media (min-width: 640px) {
   .public-footer-inner {
     flex-direction: row;
