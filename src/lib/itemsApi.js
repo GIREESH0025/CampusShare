@@ -3,6 +3,18 @@ import { supabase } from './supabase.js'
 const BUCKET = 'item-photos'
 export const PAGE_SIZE = 20
 
+function sortRowsClientSide(rows, sort) {
+  if (sort !== 'price_asc' && sort !== 'price_desc') return rows
+  return [...rows].sort((a, b) => {
+    const aPrice = a.price ?? (sort === 'price_asc' ? Number.MAX_SAFE_INTEGER : -1)
+    const bPrice = b.price ?? (sort === 'price_asc' ? Number.MAX_SAFE_INTEGER : -1)
+    if (aPrice !== bPrice) {
+      return sort === 'price_asc' ? aPrice - bPrice : bPrice - aPrice
+    }
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  })
+}
+
 export async function fetchListings({
   isAuthenticated = false,
   search = '',
@@ -11,15 +23,16 @@ export async function fetchListings({
   minPrice = '',
   maxPrice = '',
   condition = 'All',
+  sort = 'newest',
   offset = 0,
   limit = PAGE_SIZE,
 } = {}) {
   if (!supabase) {
-    return { items: [], hasMore: false, unconfigured: true }
+    return { items: [], hasMore: false, totalCount: 0, unconfigured: true }
   }
 
   if (!isAuthenticated) {
-    const { data, error } = await supabase.rpc('get_public_listings', {
+    const rpcArgs = {
       p_search: search.trim(),
       p_category: category || 'All',
       p_listing_type: listingType || 'all',
@@ -30,17 +43,39 @@ export async function fetchListings({
       p_condition: condition || 'All',
       p_offset: offset,
       p_limit: limit + 1,
+    }
+
+    let usedFallback = false
+    let { data, error } = await supabase.rpc('get_public_listings', {
+      ...rpcArgs,
+      p_sort: sort || 'newest',
     })
+
+    // Fall back gracefully if migration 0015 has not been applied yet.
+    if (error && (error.code === 'PGRST202' || /p_sort|function/i.test(error.message || ''))) {
+      usedFallback = true
+      const fallback = await supabase.rpc('get_public_listings', rpcArgs)
+      data = fallback.data
+      error = fallback.error
+    }
 
     if (error) {
       throw new Error(error.message || 'Could not load listings.')
     }
 
-    const rows = data || []
-    const hasMore = rows.length > limit
+    const rawRows = data || []
+    const hasMore = rawRows.length > limit
+    const sliced = hasMore ? rawRows.slice(0, limit) : rawRows
+    const items = usedFallback ? sortRowsClientSide(sliced, sort) : sliced
+    const totalCount =
+      rawRows[0]?.total_count != null
+        ? Number(rawRows[0].total_count)
+        : offset + items.length + (hasMore ? 1 : 0)
+
     return {
-      items: hasMore ? rows.slice(0, limit) : rows,
+      items,
       hasMore,
+      totalCount,
       unconfigured: false,
     }
   }
@@ -49,10 +84,23 @@ export async function fetchListings({
     .from('items')
     .select(
       'id, owner_id, title, category, listing_type, price, swap_wanted, condition, photos, status, created_at, owner:profiles!items_owner_id_fkey(year)',
+      { count: 'exact' },
     )
     .in('status', ['available', 'reserved'])
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit)
+
+  if (sort === 'price_asc') {
+    query = query
+      .order('price', { ascending: true, nullsFirst: false })
+      .order('created_at', { ascending: false })
+  } else if (sort === 'price_desc') {
+    query = query
+      .order('price', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
+  } else {
+    query = query.order('created_at', { ascending: false })
+  }
+
+  query = query.range(offset, offset + limit)
 
   const trimmedSearch = search.trim().replace(/[%_]/g, '')
   if (trimmedSearch) {
@@ -74,16 +122,18 @@ export async function fetchListings({
     query = query.lte('price', Number(maxPrice))
   }
 
-  const { data, error } = await query
+  const { data, count, error } = await query
   if (error) {
     throw new Error(error.message || 'Could not load listings.')
   }
 
   const rows = data || []
   const hasMore = rows.length > limit
+  const items = hasMore ? rows.slice(0, limit) : rows
   return {
-    items: hasMore ? rows.slice(0, limit) : rows,
+    items,
     hasMore,
+    totalCount: count ?? offset + items.length,
     unconfigured: false,
   }
 }

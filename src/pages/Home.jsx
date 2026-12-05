@@ -6,6 +6,7 @@ import { Chips } from '../components/Chips.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
 import { FilterSheet } from '../components/FilterSheet.jsx'
 import { ItemCard } from '../components/ItemCard.jsx'
+import { ListingsHeader } from '../components/ListingsHeader.jsx'
 import { Spinner } from '../components/Spinner.jsx'
 import { CATEGORIES } from '../config/items.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -28,9 +29,11 @@ export function Home() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const [sort, setSort] = useState('newest')
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const [items, setItems] = useState([])
+  const [totalCount, setTotalCount] = useState(0)
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -69,9 +72,11 @@ export function Home() {
           minPrice: filters.minPrice,
           maxPrice: filters.maxPrice,
           condition: filters.condition,
+          sort,
           offset,
         })
         setItems((prev) => (append ? [...prev, ...result.items] : result.items))
+        setTotalCount(result.totalCount ?? 0)
         setHasMore(result.hasMore)
       } catch (err) {
         setError(err.message || 'Could not load listings.')
@@ -80,7 +85,7 @@ export function Home() {
         setLoadingMore(false)
       }
     },
-    [user, search, category, filters],
+    [user, search, category, filters, sort],
   )
 
   useEffect(() => {
@@ -92,6 +97,7 @@ export function Home() {
     setSearch('')
     setCategory('All')
     setFilters(DEFAULT_FILTERS)
+    setSort('newest')
   }
 
   return (
@@ -147,6 +153,18 @@ export function Home() {
           />
         </div>
       </div>
+
+      <ListingsHeader
+        totalCount={totalCount}
+        loading={loading}
+        error={error}
+        listingType={filters.listingType}
+        onListingTypeChange={(listingType) =>
+          setFilters((prev) => ({ ...prev, listingType }))
+        }
+        sort={sort}
+        onSortChange={setSort}
+      />
 
       {loading ? (
         <Spinner centered label="Loading items" />
