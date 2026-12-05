@@ -154,6 +154,30 @@
   font-weight: 600;
 }
 
+.nav-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--midnight);
+  flex: 0 0 auto;
+}
+
+.nav-unread-dot-corner {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  border: 1.5px solid var(--surface);
+  width: 10px;
+  height: 10px;
+}
+
 @media (min-width: 900px) {
   .app-main {
     padding-bottom: 32px;

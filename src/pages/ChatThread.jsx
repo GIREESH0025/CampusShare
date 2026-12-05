@@ -13,6 +13,8 @@ import {
   markConversationRead,
   sendTextMessage,
 } from '../lib/chatApi.js'
+import { useUnread } from '../context/UnreadContext.jsx'
+import { supabase } from '../lib/supabase.js'
 import './ChatThread.css'
 
 const MAX_MESSAGE_LEN = 1000
@@ -20,6 +22,7 @@ const MAX_MESSAGE_LEN = 1000
 export function ChatThread() {
   const { id } = useParams()
   const { user, isBlocked } = useAuth()
+  const { refreshUnread } = useUnread()
   const inputId = useId()
   const endRef = useRef(null)
 
@@ -46,18 +49,51 @@ export function ChatThread() {
         setItem(data.item)
         setOtherUser(data.otherUser)
         setMessages(data.messages)
-        markConversationRead(id)
+        await markConversationRead(id)
+        refreshUnread()
       }
     } catch (err) {
       setError(err.message || 'Could not load chat.')
     } finally {
       setLoading(false)
     }
-  }, [id, user?.id])
+  }, [id, user?.id, refreshUnread])
 
   useEffect(() => {
     loadThread()
   }, [loadThread])
+
+  useEffect(() => {
+    if (!supabase || !id || !user?.id) return undefined
+
+    const channel = supabase
+      .channel(`chat-${id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `conversation_id=eq.${id}`,
+        },
+        async (payload) => {
+          const incoming = payload.new
+          if (!incoming) return
+          setMessages((prev) =>
+            prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming],
+          )
+          if (incoming.sender_id !== user.id) {
+            await markConversationRead(id)
+            refreshUnread()
+          }
+        },
+      )
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [id, user?.id, refreshUnread])
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })

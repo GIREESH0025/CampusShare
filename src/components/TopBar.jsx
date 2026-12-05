@@ -1,10 +1,12 @@
 import { NavLink, Link } from 'react-router-dom'
 import { Bell, Plus } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useUnread } from '../context/UnreadContext.jsx'
 import './nav.css'
 
 export function TopBar() {
   const { user } = useAuth()
+  const { hasUnreadChats } = useUnread()
 
   return (
     <header className="topbar">
@@ -25,7 +27,10 @@ export function TopBar() {
             <span>Sell</span>
           </NavLink>
           <NavLink to="/chats" className="topbar-nav-link">
-            Chats
+            <span>Chats</span>
+            {hasUnreadChats ? (
+              <span className="nav-unread-dot" aria-label="Unread messages" />
+            ) : null}
           </NavLink>
           <NavLink to="/me" className="topbar-nav-link">
             Me
