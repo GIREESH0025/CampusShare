@@ -27,6 +27,27 @@
   align-items: center;
 }
 
+.public-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.public-header-textlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--midnight-75);
+}
+
+.public-header-textlink:hover {
+  color: var(--midnight);
+}
+
 .public-header-link {
   display: inline-flex;
   align-items: center;
@@ -38,6 +59,7 @@
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .public-header-link:hover {

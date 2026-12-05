@@ -1,17 +1,21 @@
 .hero-section {
-  padding-block: 32px 40px;
+  padding-block: 24px 36px;
 }
 
 .hero-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 28px;
+  gap: 24px;
   align-items: center;
 }
 
+.hero-copy {
+  min-width: 0;
+}
+
 .hero-headline {
-  font-size: var(--text-hero);
-  line-height: 1.12;
+  font-size: clamp(2.15rem, 6.2vw, 4.25rem);
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
@@ -29,7 +33,7 @@
 }
 
 .hero-subwrap {
-  margin-top: 18px;
+  margin-top: 16px;
   display: inline-block;
   max-width: 100%;
 }
@@ -51,68 +55,45 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 18px;
+  gap: 12px;
   margin-top: 24px;
 }
 
-.hero-email-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-min);
-  padding-inline: 4px;
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--midnight);
-}
-
 .hero-college-note {
-  margin-top: 12px;
+  margin-top: 14px;
   font-size: var(--text-sm);
   color: var(--midnight-75);
 }
 
-.hero-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.hero-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface);
-  border: 1px solid var(--midnight-15);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--midnight);
-}
-
 .hero-media {
   width: 100%;
+  min-width: 0;
+}
+
+.hero-frame {
+  width: 100%;
+  aspect-ratio: 1366 / 845;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--midnight-15);
+  background-color: var(--buttermilk);
 }
 
 .hero-image {
   width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
-  border-radius: var(--radius);
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .hero-placeholder {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  border-radius: var(--radius);
   background-color: var(--buttermilk-deep);
-  border: 1px solid var(--midnight-15);
   color: var(--midnight);
   font-weight: 600;
   text-align: center;
@@ -125,7 +106,7 @@
 
 .how-heading {
   font-size: var(--text-2xl);
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .how-grid {
@@ -167,7 +148,7 @@
 
 @media (min-width: 640px) {
   .hero-section {
-    padding-block: 44px 52px;
+    padding-block: 40px 48px;
   }
 
   .how-grid {
@@ -178,12 +159,12 @@
 
 @media (min-width: 900px) {
   .hero-section {
-    padding-block: 56px 56px;
+    padding-block: 52px 56px;
   }
 
   .hero-grid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: 40px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 36px;
   }
 
   .how-section {

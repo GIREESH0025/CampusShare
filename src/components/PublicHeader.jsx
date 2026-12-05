@@ -8,9 +8,14 @@ export function PublicHeader() {
         <Link to="/" className="public-logo">
           CampusShare
         </Link>
-        <Link to="/login" className="public-header-link">
-          Sign in
-        </Link>
+        <nav className="public-header-actions" aria-label="Public navigation">
+          <Link to="/home" className="public-header-textlink">
+            Browse
+          </Link>
+          <Link to="/login" className="public-header-link">
+            Sign in
+          </Link>
+        </nav>
       </div>
     </header>
   )

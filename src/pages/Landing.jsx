@@ -33,7 +33,7 @@ export function Landing() {
       <main className="public-main">
         <section className="hero-section">
           <div className="container hero-grid">
-            <div>
+            <div className="hero-copy">
               <h1 className="hero-headline">
                 <span className="hero-headline-line">Give your stuff a</span>
                 <span className="hero-headline-line">
@@ -62,40 +62,38 @@ export function Landing() {
               </div>
 
               <div className="hero-cta-row">
-                <Link to="/login" className="btn btn-primary">
-                  Continue with Google
+                <Link to="/home" className="btn btn-primary">
+                  Browse items
                 </Link>
-                <Link to="/login?mode=email" className="hero-email-link">
-                  Use an email code
+                <Link to="/login" className="btn btn-secondary">
+                  Sign in
                 </Link>
               </div>
 
               <p className="hero-college-note">
-                Made for students of {COLLEGE.name}.
+                Made for students of {COLLEGE.name}. Sign in when you want to view
+                item details, chat, or post.
               </p>
-
-              <ul className="hero-tags" aria-label="Listing types">
-                <li className="hero-tag">Sell</li>
-                <li className="hero-tag">Give free</li>
-                <li className="hero-tag">Swap</li>
-              </ul>
             </div>
 
             <div className="hero-media">
-              {heroMissing ? (
-                <div className="hero-placeholder">
-                  <span>Hero image goes here</span>
-                </div>
-              ) : (
-                <img
-                  src="/hero.png"
-                  width={640}
-                  height={480}
-                  alt="Students exchanging a textbook on campus"
-                  className="hero-image"
-                  onError={() => setHeroMissing(true)}
-                />
-              )}
+              <div className="hero-frame">
+                {heroMissing ? (
+                  <div className="hero-placeholder">
+                    <span>Hero image goes here</span>
+                  </div>
+                ) : (
+                  <img
+                    src="/hero.png"
+                    width={1366}
+                    height={845}
+                    alt="Two students exchanging a textbook on campus with sell, give free, and swap tags"
+                    className="hero-image"
+                    decoding="async"
+                    onError={() => setHeroMissing(true)}
+                  />
+                )}
+              </div>
             </div>
           </div>
         </section>
