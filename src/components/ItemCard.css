@@ -119,6 +119,13 @@
   flex-wrap: wrap;
 }
 
+.item-card-price {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--midnight);
+}
+
 .item-card-condition {
   font-size: 0.75rem;
   color: var(--midnight-75);

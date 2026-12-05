@@ -79,7 +79,11 @@ export function ItemCard({ item, showStatus = true }) {
         <h2 className="item-card-title">{item.title}</h2>
         {subMeta ? <p className="item-card-submeta">{subMeta}</p> : null}
         <div className="item-card-meta">
-          <TypeBadge type={item.listing_type} price={item.price} />
+          {item.listing_type === 'sell' && item.price != null ? (
+            <span className="item-card-price">{`₹${item.price}`}</span>
+          ) : (
+            <TypeBadge type={item.listing_type} price={item.price} />
+          )}
           <span className="item-card-condition">{item.condition}</span>
         </div>
       </div>
