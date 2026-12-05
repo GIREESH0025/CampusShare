@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
 import { ItemDetailActions } from '../components/ItemDetailActions.jsx'
 import { PhotoGallery } from '../components/PhotoGallery.jsx'
+import { ReviewSheet } from '../components/ReviewSheet.jsx'
 import { Spinner } from '../components/Spinner.jsx'
 import { StatusBadge } from '../components/StatusBadge.jsx'
 import { Toast } from '../components/Toast.jsx'
@@ -18,6 +19,7 @@ import {
   setItemVisibility,
 } from '../lib/itemsApi.js'
 import { cancelReservation, markTaken } from '../lib/offersApi.js'
+import { hasUserReviewedItem } from '../lib/reviewsApi.js'
 import './ItemDetail.css'
 
 export function ItemDetail() {
@@ -33,20 +35,29 @@ export function ItemDetail() {
   const [confirmMode, setConfirmMode] = useState(null) // 'delete' | 'taken' | 'cancel'
   const [ownerBusy, setOwnerBusy] = useState(false)
   const [chatBusy, setChatBusy] = useState(false)
+  const [alreadyReviewed, setAlreadyReviewed] = useState(false)
+  const [reviewOpen, setReviewOpen] = useState(false)
 
   const loadDetail = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
       const result = await fetchItemById(id)
-      setItem(result?.item || null)
+      const loadedItem = result?.item || null
+      setItem(loadedItem)
       setOwner(result?.owner || null)
+      if (loadedItem?.status === 'taken' && user?.id) {
+        const reviewed = await hasUserReviewedItem(loadedItem.id, user.id)
+        setAlreadyReviewed(reviewed)
+      } else {
+        setAlreadyReviewed(false)
+      }
     } catch (err) {
       setError(err.message || 'Could not load item details.')
     } finally {
       setLoading(false)
     }
-  }, [id])
+  }, [id, user?.id])
 
   useEffect(() => {
     loadDetail()
@@ -148,6 +159,9 @@ export function ItemDetail() {
 
   const isOwner = user?.id === item.owner_id
   const isReservedBuyer = user?.id === item.reserved_for
+  const isTakenParticipant =
+    item.status === 'taken' &&
+    (user?.id === item.owner_id || user?.id === item.taken_by)
 
   const confirmConfig =
     confirmMode === 'delete'
@@ -240,6 +254,18 @@ export function ItemDetail() {
             </div>
           ) : null}
 
+          {isTakenParticipant && !alreadyReviewed ? (
+            <div className="detail-card">
+              <p className="detail-section-label">Handover complete</p>
+              <p className="detail-meta-line">
+                Leave a rating for the other student.
+              </p>
+              <Button variant="primary" onClick={() => setReviewOpen(true)}>
+                Rate this deal
+              </Button>
+            </div>
+          ) : null}
+
           <ItemDetailActions
             item={item}
             isOwner={isOwner}
@@ -271,6 +297,18 @@ export function ItemDetail() {
         busy={ownerBusy}
         onConfirm={handleConfirmed}
         onCancel={() => setConfirmMode(null)}
+      />
+
+      <ReviewSheet
+        open={reviewOpen}
+        itemId={item.id}
+        itemTitle={item.title}
+        onClose={() => setReviewOpen(false)}
+        onSubmitted={async () => {
+          setAlreadyReviewed(true)
+          await loadDetail()
+          setToast({ type: 'success', message: 'Rating submitted.' })
+        }}
       />
 
       <Toast

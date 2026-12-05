@@ -7,6 +7,7 @@ import { EmptyState } from '../components/EmptyState.jsx'
 import { MessageBubble } from '../components/MessageBubble.jsx'
 import { OfferCard } from '../components/OfferCard.jsx'
 import { OfferSheet } from '../components/OfferSheet.jsx'
+import { ReviewSheet } from '../components/ReviewSheet.jsx'
 import { Spinner } from '../components/Spinner.jsx'
 import { StatusBadge } from '../components/StatusBadge.jsx'
 import { Toast } from '../components/Toast.jsx'
@@ -27,6 +28,7 @@ import {
   markTaken,
   rejectOffer,
 } from '../lib/offersApi.js'
+import { hasUserReviewedItem } from '../lib/reviewsApi.js'
 import { supabase } from '../lib/supabase.js'
 import './ChatThread.css'
 
@@ -54,6 +56,8 @@ export function ChatThread() {
   const [toast, setToast] = useState(null)
   const [offerSheet, setOfferSheet] = useState({ open: false, mode: 'offer', offer: null })
   const [confirmAction, setConfirmAction] = useState(null)
+  const [alreadyReviewed, setAlreadyReviewed] = useState(false)
+  const [reviewOpen, setReviewOpen] = useState(false)
 
   const loadThread = useCallback(async () => {
     if (!user?.id) return
@@ -72,6 +76,12 @@ export function ChatThread() {
         setOtherUser(data.otherUser)
         setMessages(data.messages)
         setOffers(offerRows)
+        if (data.item?.status === 'taken') {
+          const reviewed = await hasUserReviewedItem(data.item.id, user.id)
+          setAlreadyReviewed(reviewed)
+        } else {
+          setAlreadyReviewed(false)
+        }
         await markConversationRead(id)
         refreshUnread()
       }
@@ -455,6 +465,17 @@ export function ChatThread() {
             </span>
           </div>
         </div>
+      ) : item?.status === 'taken' &&
+        (user?.id === item.owner_id || user?.id === item.taken_by) &&
+        !alreadyReviewed ? (
+        <div className="chat-action-strip">
+          <div className="container chat-action-strip-inner">
+            <span className="chat-action-text">Handover complete.</span>
+            <Button variant="primary" onClick={() => setReviewOpen(true)}>
+              Rate deal
+            </Button>
+          </div>
+        </div>
       ) : null}
 
       <div className="chat-composer-bar">
@@ -523,6 +544,17 @@ export function ChatThread() {
         busy={offerBusy}
         onConfirm={handleConfirmedAction}
         onCancel={() => setConfirmAction(null)}
+      />
+
+      <ReviewSheet
+        open={reviewOpen}
+        itemId={item?.id}
+        itemTitle={item?.title}
+        onClose={() => setReviewOpen(false)}
+        onSubmitted={() => {
+          setAlreadyReviewed(true)
+          setToast({ type: 'success', message: 'Rating submitted.' })
+        }}
       />
 
       <Toast

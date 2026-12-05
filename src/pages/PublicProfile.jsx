@@ -6,6 +6,7 @@ import { Chips } from '../components/Chips.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
 import { ItemCard } from '../components/ItemCard.jsx'
 import { Spinner } from '../components/Spinner.jsx'
+import { StarRating } from '../components/StarRating.jsx'
 import { Toast } from '../components/Toast.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { fetchPublicProfileData } from '../lib/profilesApi.js'
@@ -162,10 +163,7 @@ export function PublicProfile() {
             <article key={review.id} className="review-card">
               <div className="review-top">
                 <span className="review-author">{review.reviewer_name}</span>
-                <span className="review-stars">
-                  <Star size={15} aria-hidden="true" />
-                  <span>{review.rating} / 5</span>
-                </span>
+                <StarRating value={review.rating} readOnly size={15} />
               </div>
               {review.comment ? <p className="review-comment">{review.comment}</p> : null}
             </article>

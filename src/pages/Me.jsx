@@ -6,7 +6,9 @@ import { Chips } from '../components/Chips.jsx'
 import { EditProfileSheet } from '../components/EditProfileSheet.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
 import { ItemCard } from '../components/ItemCard.jsx'
+import { ReviewSheet } from '../components/ReviewSheet.jsx'
 import { Spinner } from '../components/Spinner.jsx'
+import { StarRating } from '../components/StarRating.jsx'
 import { Toast } from '../components/Toast.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
@@ -14,6 +16,7 @@ import {
   fetchMyListings,
   fetchReviewsForUser,
 } from '../lib/profilesApi.js'
+import { fetchMyReviewedItemIds } from '../lib/reviewsApi.js'
 import './Profile.css'
 
 const TABS = [
@@ -40,6 +43,8 @@ export function Me() {
   const [listings, setListings] = useState([])
   const [deals, setDeals] = useState([])
   const [reviews, setReviews] = useState([])
+  const [reviewedIds, setReviewedIds] = useState(new Set())
+  const [reviewItem, setReviewItem] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -48,14 +53,16 @@ export function Me() {
     setLoading(true)
     setError('')
     try {
-      const [myItems, myDeals, myReviews] = await Promise.all([
+      const [myItems, myDeals, myReviews, myReviewedIds] = await Promise.all([
         fetchMyListings(user.id),
         fetchMyDeals(user.id),
         fetchReviewsForUser(user.id),
+        fetchMyReviewedItemIds(user.id),
       ])
       setListings(myItems)
       setDeals(myDeals)
       setReviews(myReviews)
+      setReviewedIds(myReviewedIds)
     } catch (err) {
       setError(err.message || 'Could not load your profile data.')
     } finally {
@@ -173,7 +180,14 @@ export function Me() {
         ) : (
           <div className="profile-grid">
             {deals.map((item) => (
-              <ItemCard key={item.id} item={item} />
+              <div key={item.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <ItemCard item={item} />
+                {item.status === 'taken' && !reviewedIds.has(item.id) ? (
+                  <Button variant="secondary" fullWidth onClick={() => setReviewItem(item)}>
+                    Rate deal
+                  </Button>
+                ) : null}
+              </div>
             ))}
           </div>
         )
@@ -189,10 +203,7 @@ export function Me() {
             <article key={review.id} className="review-card">
               <div className="review-top">
                 <span className="review-author">{review.reviewer_name}</span>
-                <span className="review-stars">
-                  <Star size={15} aria-hidden="true" />
-                  <span>{review.rating} / 5</span>
-                </span>
+                <StarRating value={review.rating} readOnly size={15} />
               </div>
               {review.comment ? <p className="review-comment">{review.comment}</p> : null}
             </article>
@@ -208,6 +219,18 @@ export function Me() {
         onSaved={async () => {
           await refreshProfile()
           setToast({ type: 'success', message: 'Profile updated.' })
+        }}
+      />
+
+      <ReviewSheet
+        open={Boolean(reviewItem)}
+        itemId={reviewItem?.id}
+        itemTitle={reviewItem?.title}
+        onClose={() => setReviewItem(null)}
+        onSubmitted={async () => {
+          await loadData()
+          await refreshProfile()
+          setToast({ type: 'success', message: 'Rating submitted.' })
         }}
       />
 

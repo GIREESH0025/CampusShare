@@ -1,0 +1,29 @@
+.star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--midnight);
+}
+
+.star-btn:hover {
+  background-color: var(--buttermilk);
+}
+
+.star-readonly {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--midnight);
+}
