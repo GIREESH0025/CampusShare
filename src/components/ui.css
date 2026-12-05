@@ -81,8 +81,8 @@
   min-height: var(--tap-min);
   padding: 10px 14px;
   border-radius: var(--radius);
-  border: 1.5px solid var(--midnight-12);
-  background-color: var(--buttermilk-soft);
+  border: 1px solid var(--midnight-15);
+  background-color: var(--surface);
   color: var(--midnight);
   font-size: var(--text-base);
   line-height: 1.4;
@@ -146,8 +146,8 @@
   min-height: var(--tap-min);
   padding: 8px 16px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--midnight-12);
-  background-color: var(--buttermilk-soft);
+  border: 1px solid var(--midnight-15);
+  background-color: var(--surface);
   color: var(--midnight);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -155,17 +155,18 @@
 }
 
 .chip:hover {
-  background-color: var(--buttermilk-deep);
+  background-color: var(--buttermilk-soft);
 }
 
 .chip-active {
-  background-color: var(--midnight);
+  background-color: var(--buttermilk);
   border-color: var(--midnight);
-  color: var(--buttermilk);
+  color: var(--midnight);
+  font-weight: 600;
 }
 
 .chip-active:hover {
-  background-color: var(--midnight);
+  background-color: var(--buttermilk);
 }
 
 /* EmptyState */
@@ -177,8 +178,8 @@
   gap: 10px;
   padding: 32px 20px;
   border-radius: var(--radius);
-  border: 1.5px solid var(--midnight-12);
-  background-color: var(--buttermilk-soft);
+  border: 1px solid var(--midnight-15);
+  background-color: var(--surface);
 }
 
 .empty-state-icon {
@@ -289,11 +290,11 @@
   width: 100%;
   max-height: 85dvh;
   overflow-y: auto;
-  background-color: var(--buttermilk);
+  background-color: var(--cream);
   color: var(--midnight);
   border-top-left-radius: 18px;
   border-top-right-radius: 18px;
-  border-top: 1.5px solid var(--midnight-12);
+  border-top: 1px solid var(--midnight-15);
   padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
 }
 
@@ -325,8 +326,8 @@
   min-height: var(--tap-min);
   padding: 0;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--midnight-12);
-  background-color: var(--buttermilk-soft);
+  border: 1px solid var(--midnight-15);
+  background-color: var(--surface);
 }
 
 @media (min-width: 640px) {
@@ -342,7 +343,7 @@
   .sheet-panel {
     max-width: 520px;
     border-radius: var(--radius);
-    border: 1.5px solid var(--midnight-12);
+    border: 1px solid var(--midnight-15);
     padding: 20px 24px 24px;
   }
 

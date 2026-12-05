@@ -12,7 +12,7 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--buttermilk);
+  background-color: var(--cream);
   color: var(--midnight);
   font-family: var(--font-body);
   font-size: var(--text-base);
