@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { COLLEGE } from '../config/college.js'
 import './Landing.css'
 
 export function Landing() {
+  const [heroMissing, setHeroMissing] = useState(false)
+
   return (
     <div className="public-page">
       <header className="public-header">
@@ -65,6 +68,23 @@ export function Landing() {
                 <li className="hero-tag">Give free</li>
                 <li className="hero-tag">Swap</li>
               </ul>
+            </div>
+
+            <div className="hero-media">
+              {heroMissing ? (
+                <div className="hero-placeholder">
+                  <span>Hero image goes here</span>
+                </div>
+              ) : (
+                <img
+                  src="/hero.png"
+                  width={640}
+                  height={480}
+                  alt="Students exchanging a textbook on campus"
+                  className="hero-image"
+                  onError={() => setHeroMissing(true)}
+                />
+              )}
             </div>
           </div>
         </section>
