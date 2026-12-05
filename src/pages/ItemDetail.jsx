@@ -16,6 +16,7 @@ import {
   fetchItemById,
   setItemVisibility,
 } from '../lib/itemsApi.js'
+import { startConversation } from '../lib/chatApi.js'
 import './ItemDetail.css'
 
 export function ItemDetail() {
@@ -30,6 +31,7 @@ export function ItemDetail() {
   const [toast, setToast] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [ownerBusy, setOwnerBusy] = useState(false)
+  const [chatBusy, setChatBusy] = useState(false)
 
   const loadDetail = useCallback(async () => {
     setLoading(true)
@@ -81,6 +83,18 @@ export function ItemDetail() {
       setOwnerBusy(false)
       setConfirmDelete(false)
       setToast({ type: 'error', message: err.message || 'Could not delete listing.' })
+    }
+  }
+
+  async function handleStartChat() {
+    if (!item || chatBusy) return
+    setChatBusy(true)
+    try {
+      const conversationId = await startConversation(item.id)
+      navigate(`/chats/${conversationId}`)
+    } catch (err) {
+      setToast({ type: 'error', message: err.message || 'Could not open chat.' })
+      setChatBusy(false)
     }
   }
 
@@ -193,12 +207,14 @@ export function ItemDetail() {
             item={item}
             isOwner={isOwner}
             ownerBusy={ownerBusy}
+            chatBusy={chatBusy}
             onToggleHide={handleToggleHide}
             onOpenDelete={() => setConfirmDelete(true)}
+            onStartChat={handleStartChat}
             onPlaceholder={(label) =>
               setToast({
                 type: 'info',
-                message: `${label} will be active once chat and reports are wired.`,
+                message: `${label} will be active once offers and reports are wired.`,
               })
             }
           />

@@ -12,8 +12,10 @@ export function ItemDetailActions({
   item,
   isOwner,
   ownerBusy,
+  chatBusy = false,
   onToggleHide,
   onOpenDelete,
+  onStartChat,
   onPlaceholder,
 }) {
   const canOffer = item.status === 'available'
@@ -97,11 +99,11 @@ export function ItemDetailActions({
           </Button>
           <Button
             variant="secondary"
-            disabled={!canOffer}
-            onClick={() => onPlaceholder('Chat')}
+            disabled={!canOffer || chatBusy}
+            onClick={onStartChat}
           >
             <MessageSquare size={18} aria-hidden="true" />
-            <span>Chat</span>
+            <span>{chatBusy ? 'Opening...' : 'Chat'}</span>
           </Button>
         </div>
 
@@ -127,9 +129,9 @@ export function ItemDetailActions({
           </Button>
           <Button
             variant="secondary"
-            disabled={!canOffer}
+            disabled={!canOffer || chatBusy}
             aria-label="Chat with owner"
-            onClick={() => onPlaceholder('Chat')}
+            onClick={onStartChat}
           >
             <MessageSquare size={18} aria-hidden="true" />
           </Button>
