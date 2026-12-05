@@ -86,8 +86,8 @@ export function Landing() {
                 ) : (
                   <img
                     src="/hero.png"
-                    width={1366}
-                    height={845}
+                    width={1210}
+                    height={824}
                     alt="Two students exchanging a textbook on campus with sell, give free, and swap tags"
                     className="hero-image"
                     decoding="async"
