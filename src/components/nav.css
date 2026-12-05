@@ -151,9 +151,11 @@
 }
 
 .bottom-nav-link.active {
-  background-color: var(--buttermilk);
+  background-color: transparent;
+  border-radius: 0;
   color: var(--midnight);
   font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--midnight);
 }
 
 .bottom-nav-sell {
@@ -222,21 +224,25 @@
   }
 
   .topbar-nav-link:hover {
-    background-color: var(--cream);
+    background-color: transparent;
     color: var(--midnight);
   }
 
   .topbar-nav-link.active {
-    background-color: var(--buttermilk);
+    background-color: transparent;
+    border-radius: 0;
     color: var(--midnight);
     font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--midnight);
   }
 
   .topbar-nav-sell,
   .topbar-nav-sell.active {
     background-color: var(--midnight);
+    border-radius: var(--radius-pill);
     color: var(--buttermilk);
     font-weight: 600;
+    box-shadow: none;
   }
 
   .topbar-nav-sell:hover {
