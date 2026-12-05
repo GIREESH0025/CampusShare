@@ -18,9 +18,13 @@
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background-color: var(--cream);
+  background-color: var(--buttermilk-soft);
   border-bottom: 1px solid var(--midnight-15);
   overflow: hidden;
+}
+
+.item-card-media-empty {
+  aspect-ratio: 2 / 1;
 }
 
 .item-card-img {
@@ -35,7 +39,44 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--midnight-75);
+  color: var(--midnight);
+  background-color: var(--buttermilk);
+}
+
+.item-card-tone-books {
+  background-color: var(--buttermilk);
+}
+
+.item-card-tone-calculators {
+  background-color: rgba(15, 60, 101, 0.1);
+}
+
+.item-card-tone-lab {
+  background-color: var(--buttermilk-deep);
+}
+
+.item-card-tone-records {
+  background-color: rgba(15, 60, 101, 0.07);
+}
+
+.item-card-tone-stationery {
+  background-color: rgba(242, 227, 154, 0.65);
+}
+
+.item-card-tone-electronics {
+  background-color: rgba(15, 60, 101, 0.13);
+}
+
+.item-card-tone-hostel {
+  background-color: rgba(255, 242, 186, 0.85);
+}
+
+.item-card-tone-sports {
+  background-color: rgba(15, 60, 101, 0.09);
+}
+
+.item-card-tone-other {
+  background-color: rgba(15, 60, 101, 0.06);
 }
 
 .item-card-status {
