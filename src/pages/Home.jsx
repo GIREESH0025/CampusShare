@@ -1,21 +1,55 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Package } from 'lucide-react'
+import { useCallback, useEffect, useId, useState } from 'react'
+import { Package, Search, SlidersHorizontal, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '../components/Button.jsx'
+import { Chips } from '../components/Chips.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
+import { FilterSheet } from '../components/FilterSheet.jsx'
 import { ItemCard } from '../components/ItemCard.jsx'
 import { Spinner } from '../components/Spinner.jsx'
+import { CATEGORIES } from '../config/items.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { fetchListings } from '../lib/itemsApi.js'
 import './Home.css'
 
+const CATEGORY_OPTIONS = ['All', ...CATEGORIES]
+const DEFAULT_FILTERS = {
+  listingType: 'all',
+  minPrice: '',
+  maxPrice: '',
+  condition: 'All',
+}
+
 export function Home() {
   const { user } = useAuth()
+  const searchId = useId()
+
+  const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('All')
+  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const [sheetOpen, setSheetOpen] = useState(false)
+
   const [items, setItems] = useState([])
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput)
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
+  const activeFilterCount =
+    (filters.listingType !== 'all' ? 1 : 0) +
+    (filters.condition !== 'All' ? 1 : 0) +
+    (filters.minPrice !== '' || filters.maxPrice !== '' ? 1 : 0)
+
+  const hasAnyCriteria =
+    Boolean(search.trim()) || category !== 'All' || activeFilterCount > 0
 
   const loadPage = useCallback(
     async (offset = 0, append = false) => {
@@ -29,6 +63,12 @@ export function Home() {
       try {
         const result = await fetchListings({
           isAuthenticated: Boolean(user),
+          search,
+          category,
+          listingType: filters.listingType,
+          minPrice: filters.minPrice,
+          maxPrice: filters.maxPrice,
+          condition: filters.condition,
           offset,
         })
         setItems((prev) => (append ? [...prev, ...result.items] : result.items))
@@ -40,16 +80,71 @@ export function Home() {
         setLoadingMore(false)
       }
     },
-    [user],
+    [user, search, category, filters],
   )
 
   useEffect(() => {
     loadPage(0, false)
   }, [loadPage])
 
+  function clearAll() {
+    setSearchInput('')
+    setSearch('')
+    setCategory('All')
+    setFilters(DEFAULT_FILTERS)
+  }
+
   return (
     <section className="container home-page">
-      <h1 style={{ fontSize: 'var(--text-2xl)' }}>Recent items</h1>
+      <div className="home-controls">
+        <div className="home-search-row">
+          <div className="home-search-wrap">
+            <label htmlFor={searchId} className="sr-only">
+              Search items
+            </label>
+            <Search size={18} className="home-search-icon" aria-hidden="true" />
+            <input
+              id={searchId}
+              type="search"
+              className="home-search-input"
+              placeholder="Search books, calculators, lab coats..."
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+            {searchInput ? (
+              <button
+                type="button"
+                className="home-search-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearchInput('')
+                  setSearch('')
+                }}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+
+          <button
+            type="button"
+            className={`home-filter-btn ${activeFilterCount > 0 ? 'home-filter-btn-active' : ''}`}
+            onClick={() => setSheetOpen(true)}
+          >
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            <span>
+              {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters'}
+            </span>
+          </button>
+        </div>
+
+        <Chips
+          label="Categories"
+          options={CATEGORY_OPTIONS}
+          value={category}
+          onChange={setCategory}
+        />
+      </div>
 
       {loading ? (
         <Spinner centered label="Loading items" />
@@ -67,12 +162,22 @@ export function Home() {
       ) : items.length === 0 ? (
         <EmptyState
           icon={Package}
-          title="No items yet"
-          body="No items yet. Be the first to list one."
+          title={hasAnyCriteria ? 'No matching items' : 'No items yet'}
+          body={
+            hasAnyCriteria
+              ? 'Try another search term or clear your filters.'
+              : 'No items yet. Be the first to list one.'
+          }
           action={
-            <Link to="/items/new" className="btn btn-primary">
-              Sell an item
-            </Link>
+            hasAnyCriteria ? (
+              <Button variant="secondary" onClick={clearAll}>
+                Clear filters
+              </Button>
+            ) : (
+              <Link to="/items/new" className="btn btn-primary">
+                Sell an item
+              </Link>
+            )
           }
         />
       ) : (
@@ -96,6 +201,14 @@ export function Home() {
           ) : null}
         </>
       )}
+
+      <FilterSheet
+        open={sheetOpen}
+        filters={filters}
+        onClose={() => setSheetOpen(false)}
+        onApply={setFilters}
+        onReset={() => setFilters(DEFAULT_FILTERS)}
+      />
     </section>
   )
 }
