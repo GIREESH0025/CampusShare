@@ -1,53 +1,3 @@
-.public-page {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-}
-
-.public-header {
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--midnight-15);
-}
-
-.public-header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 56px;
-}
-
-.public-logo {
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-decoration: none;
-  min-height: var(--tap-min);
-  display: inline-flex;
-  align-items: center;
-}
-
-.public-header-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-min);
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--midnight-15);
-  background-color: var(--surface);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.public-header-link:hover {
-  background-color: var(--buttermilk);
-}
-
-.landing-main {
-  flex: 1;
-}
-
 .hero-section {
   padding-block: 32px 40px;
 }
@@ -168,19 +118,75 @@
   text-align: center;
 }
 
+/* How it works */
+.how-section {
+  padding-block: 16px 48px;
+}
+
+.how-heading {
+  font-size: var(--text-2xl);
+  margin-bottom: 20px;
+}
+
+.how-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.how-card {
+  background-color: var(--surface);
+  border: 1px solid var(--midnight-15);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.how-step-num {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background-color: var(--buttermilk);
+  border: 1px solid var(--midnight-15);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.how-card-title {
+  font-size: var(--text-lg);
+}
+
+.how-card-body {
+  color: var(--midnight-75);
+}
+
 @media (min-width: 640px) {
   .hero-section {
     padding-block: 44px 52px;
+  }
+
+  .how-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 
 @media (min-width: 900px) {
   .hero-section {
-    padding-block: 56px 64px;
+    padding-block: 56px 56px;
   }
 
   .hero-grid {
     grid-template-columns: 1.1fr 0.9fr;
     gap: 40px;
+  }
+
+  .how-section {
+    padding-block: 20px 64px;
   }
 }

@@ -1,25 +1,36 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { PublicHeader } from '../components/PublicHeader.jsx'
+import { PublicFooter } from '../components/PublicFooter.jsx'
 import { COLLEGE } from '../config/college.js'
 import './Landing.css'
+
+const STEPS = [
+  {
+    number: '1',
+    title: 'List it.',
+    body: 'Add photos and pick sell, give free, or swap.',
+  },
+  {
+    number: '2',
+    title: 'Chat and agree.',
+    body: 'Make an offer and settle the price.',
+  },
+  {
+    number: '3',
+    title: 'Meet on campus.',
+    body: 'Hand it over and rate each other.',
+  },
+]
 
 export function Landing() {
   const [heroMissing, setHeroMissing] = useState(false)
 
   return (
     <div className="public-page">
-      <header className="public-header">
-        <div className="container public-header-inner">
-          <Link to="/" className="public-logo">
-            CampusShare
-          </Link>
-          <Link to="/login" className="public-header-link">
-            Sign in
-          </Link>
-        </div>
-      </header>
+      <PublicHeader />
 
-      <main className="landing-main">
+      <main className="public-main">
         <section className="hero-section">
           <div className="container hero-grid">
             <div>
@@ -88,7 +99,28 @@ export function Landing() {
             </div>
           </div>
         </section>
+
+        <section className="how-section" aria-labelledby="how-it-works-heading">
+          <div className="container">
+            <h2 id="how-it-works-heading" className="how-heading">
+              How it works
+            </h2>
+            <ol className="how-grid">
+              {STEPS.map((step) => (
+                <li key={step.number} className="how-card">
+                  <span className="how-step-num" aria-hidden="true">
+                    {step.number}
+                  </span>
+                  <h3 className="how-card-title">{step.title}</h3>
+                  <p className="how-card-body">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
       </main>
+
+      <PublicFooter />
     </div>
   )
 }
