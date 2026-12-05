@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PublicHeader } from '../components/PublicHeader.jsx'
 import { PublicFooter } from '../components/PublicFooter.jsx'
-import { COLLEGE } from '../config/college.js'
 import './Landing.css'
 
 const STEPS = [
@@ -38,43 +37,23 @@ export function Landing() {
                 <span className="hero-headline-line">Give your stuff</span>
                 <span className="hero-headline-line hero-headline-accent">
                   <span>a</span>{' '}
-                  <span className="hero-highlight">second</span>
+                  <span className="hero-highlight">second</span>{' '}
+                  <span>semester.</span>
                 </span>
-                <span className="hero-headline-line">semester.</span>
               </h1>
 
-              <div className="hero-subwrap">
-                <p className="hero-subline">
-                  Buy, sell, and share with fellow students.
-                </p>
-                <svg
-                  className="hero-underline"
-                  viewBox="0 0 320 12"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2 8.5C86 2.5 224 2 318 6.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
+              <p className="hero-subline">
+                Buy, sell, swap or give away books, lab coats and gadgets on campus.
+              </p>
 
               <div className="hero-cta-row">
                 <Link to="/home" className="btn btn-primary">
                   Browse items
                 </Link>
-                <Link to="/login" className="btn btn-secondary">
-                  Sign in
+                <Link to="/items/new" className="btn btn-secondary">
+                  Sell an item
                 </Link>
               </div>
-
-              <p className="hero-college-note">
-                Made for students of {COLLEGE.name}.
-              </p>
             </div>
 
             <div className="hero-media">
