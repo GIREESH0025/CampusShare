@@ -1,0 +1,159 @@
+.detail-page {
+  padding-block: 16px 104px;
+}
+
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  margin-bottom: 10px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.detail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.detail-card {
+  background-color: var(--surface);
+  border: 1px solid var(--midnight-15);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-title {
+  font-size: var(--text-2xl);
+}
+
+.detail-meta-line {
+  font-size: var(--text-sm);
+  color: var(--midnight-75);
+}
+
+.detail-section-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--midnight-75);
+}
+
+.detail-description {
+  white-space: pre-line;
+}
+
+.detail-meetup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.detail-seller-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.detail-seller-name {
+  font-weight: 600;
+}
+
+.detail-seller-meta {
+  font-size: var(--text-sm);
+  color: var(--midnight-75);
+}
+
+.detail-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.detail-desktop-actions {
+  display: none;
+}
+
+.detail-sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(62px + env(safe-area-inset-bottom));
+  z-index: 35;
+  background-color: var(--surface);
+  border-top: 1px solid var(--midnight-15);
+  padding: 10px 16px;
+}
+
+.detail-sticky-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 540px;
+  margin-inline: auto;
+}
+
+.detail-sticky-primary {
+  flex: 1;
+}
+
+.detail-owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (min-width: 900px) {
+  .detail-page {
+    padding-block: 24px 48px;
+  }
+
+  .detail-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .detail-sticky-bar {
+    display: none;
+  }
+
+  .detail-desktop-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .detail-action-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .detail-action-row > * {
+    flex: 1;
+  }
+}

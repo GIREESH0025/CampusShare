@@ -163,3 +163,112 @@ export async function publishItem({ userId, payload }) {
 
   return data
 }
+
+export async function fetchItemById(itemId) {
+  if (!supabase) {
+    throw new Error('Supabase is not connected yet.')
+  }
+
+  const { data: item, error: itemError } = await supabase
+    .from('items')
+    .select('*')
+    .eq('id', itemId)
+    .maybeSingle()
+
+  if (itemError) {
+    throw new Error(itemError.message || 'Could not load this item.')
+  }
+  if (!item) return null
+
+  const { data: owner, error: ownerError } = await supabase
+    .from('profiles')
+    .select('id, full_name, year, department, residence, rating_avg, rating_count')
+    .eq('id', item.owner_id)
+    .maybeSingle()
+
+  if (ownerError) {
+    throw new Error(ownerError.message || 'Could not load seller details.')
+  }
+
+  return { item, owner }
+}
+
+export async function updateItemListing({ userId, itemId, payload, previousPhotos = [] }) {
+  if (!supabase || !userId) {
+    throw new Error('Supabase is not connected yet.')
+  }
+
+  const { finalUrls, uploadedPaths } = await uploadItemPhotos({
+    userId,
+    itemId,
+    photos: payload.photos,
+  })
+
+  const { data, error } = await supabase
+    .from('items')
+    .update({
+      title: payload.title,
+      description: payload.description,
+      category: payload.category,
+      listing_type: payload.listing_type,
+      price: payload.price,
+      swap_wanted: payload.swap_wanted,
+      condition: payload.condition,
+      meetup_point: payload.meetup_point,
+      photos: finalUrls,
+    })
+    .eq('id', itemId)
+    .eq('owner_id', userId)
+    .select()
+    .single()
+
+  if (error) {
+    await removeStorageFiles(uploadedPaths)
+    throw new Error(error.message || 'Could not save changes.')
+  }
+
+  const removedUrls = previousPhotos.filter((url) => !finalUrls.includes(url))
+  const removedPaths = removedUrls.map(extractStoragePath).filter(Boolean)
+  await removeStorageFiles(removedPaths)
+
+  return data
+}
+
+export async function setItemVisibility({ userId, itemId, nextStatus }) {
+  if (!supabase || !userId) {
+    throw new Error('Supabase is not connected yet.')
+  }
+
+  const { data, error } = await supabase
+    .from('items')
+    .update({ status: nextStatus })
+    .eq('id', itemId)
+    .eq('owner_id', userId)
+    .select()
+    .single()
+
+  if (error) {
+    throw new Error(error.message || 'Could not update listing status.')
+  }
+
+  return data
+}
+
+export async function deleteItemListing({ userId, item }) {
+  if (!supabase || !userId) {
+    throw new Error('Supabase is not connected yet.')
+  }
+
+  const { error } = await supabase
+    .from('items')
+    .delete()
+    .eq('id', item.id)
+    .eq('owner_id', userId)
+
+  if (error) {
+    throw new Error(error.message || 'Could not delete listing.')
+  }
+
+  const paths = (item.photos || []).map(extractStoragePath).filter(Boolean)
+  await removeStorageFiles(paths)
+}
