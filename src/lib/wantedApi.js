@@ -3,13 +3,20 @@ import { supabase } from './supabase.js'
 export async function fetchWantedPosts({ isAuthenticated = false, userId = null, category = 'All' } = {}) {
   if (!supabase) return []
 
-  const source = isAuthenticated ? 'wanted_posts' : 'public_wanted_posts'
+  if (!isAuthenticated) {
+    const { data, error } = await supabase.rpc('get_public_wanted_posts', {
+      p_category: category || 'All',
+    })
+    if (error) throw new Error(error.message || 'Could not load wanted board.')
+    return data || []
+  }
+
   let query = supabase
-    .from(source)
+    .from('wanted_posts')
     .select('*')
     .order('created_at', { ascending: false })
 
-  if (isAuthenticated && userId) {
+  if (userId) {
     query = query.or(`status.eq.open,user_id.eq.${userId}`)
   } else {
     query = query.eq('status', 'open')
@@ -23,7 +30,7 @@ export async function fetchWantedPosts({ isAuthenticated = false, userId = null,
   if (error) throw new Error(error.message || 'Could not load wanted board.')
 
   const rows = data || []
-  if (!isAuthenticated || !rows.length) return rows
+  if (!rows.length) return rows
 
   const userIds = [...new Set(rows.map((p) => p.user_id).filter(Boolean))]
   if (!userIds.length) return rows

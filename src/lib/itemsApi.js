@@ -18,14 +18,38 @@ export async function fetchListings({
     return { items: [], hasMore: false, unconfigured: true }
   }
 
-  const source = isAuthenticated ? 'items' : 'public_listings'
-  const columns = isAuthenticated
-    ? 'id, owner_id, title, category, listing_type, price, swap_wanted, condition, photos, status, created_at'
-    : 'id, title, category, listing_type, price, swap_wanted, condition, photos, status, created_at'
+  if (!isAuthenticated) {
+    const { data, error } = await supabase.rpc('get_public_listings', {
+      p_search: search.trim(),
+      p_category: category || 'All',
+      p_listing_type: listingType || 'all',
+      p_min_price:
+        minPrice !== '' && !Number.isNaN(Number(minPrice)) ? Number(minPrice) : null,
+      p_max_price:
+        maxPrice !== '' && !Number.isNaN(Number(maxPrice)) ? Number(maxPrice) : null,
+      p_condition: condition || 'All',
+      p_offset: offset,
+      p_limit: limit + 1,
+    })
+
+    if (error) {
+      throw new Error(error.message || 'Could not load listings.')
+    }
+
+    const rows = data || []
+    const hasMore = rows.length > limit
+    return {
+      items: hasMore ? rows.slice(0, limit) : rows,
+      hasMore,
+      unconfigured: false,
+    }
+  }
 
   let query = supabase
-    .from(source)
-    .select(columns)
+    .from('items')
+    .select(
+      'id, owner_id, title, category, listing_type, price, swap_wanted, condition, photos, status, created_at',
+    )
     .in('status', ['available', 'reserved'])
     .order('created_at', { ascending: false })
     .range(offset, offset + limit)
