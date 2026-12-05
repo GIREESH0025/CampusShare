@@ -1,4 +1,5 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext.jsx'
 import { AppShell } from './components/AppShell.jsx'
 import { Landing } from './pages/Landing.jsx'
 import { Login } from './pages/Login.jsx'
@@ -36,32 +37,34 @@ function NotFound() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/rules" element={<Rules />} />
-        <Route path="/privacy" element={<Privacy />} />
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/rules" element={<Rules />} />
+          <Route path="/privacy" element={<Privacy />} />
 
-        <Route element={<AppShell />}>
-          <Route path="/home" element={<Home />} />
-          <Route path="/items/new" element={<NewItem />} />
-          <Route path="/items/:id" element={<ItemDetail />} />
-          <Route path="/items/:id/edit" element={<EditItem />} />
-          <Route path="/chats" element={<Chats />} />
-          <Route path="/chats/:id" element={<ChatThread />} />
-          <Route path="/wanted" element={<Wanted />} />
-          <Route path="/wanted/new" element={<NewWanted />} />
-          <Route path="/me" element={<Me />} />
-          <Route path="/users/:id" element={<PublicProfile />} />
-          <Route path="/notifications" element={<Notifications />} />
-          <Route path="/admin/*" element={<Admin />} />
-        </Route>
+          <Route element={<AppShell />}>
+            <Route path="/home" element={<Home />} />
+            <Route path="/items/new" element={<NewItem />} />
+            <Route path="/items/:id" element={<ItemDetail />} />
+            <Route path="/items/:id/edit" element={<EditItem />} />
+            <Route path="/chats" element={<Chats />} />
+            <Route path="/chats/:id" element={<ChatThread />} />
+            <Route path="/wanted" element={<Wanted />} />
+            <Route path="/wanted/new" element={<NewWanted />} />
+            <Route path="/me" element={<Me />} />
+            <Route path="/users/:id" element={<PublicProfile />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/admin/*" element={<Admin />} />
+          </Route>
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 
