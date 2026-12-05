@@ -108,7 +108,7 @@
 .item-card-submeta {
   font-size: 0.75rem;
   line-height: 1.3;
-  color: var(--midnight-75);
+  color: var(--midnight-85);
 }
 
 .item-card-meta {
@@ -129,5 +129,5 @@
 
 .item-card-condition {
   font-size: 0.75rem;
-  color: var(--midnight-75);
+  color: var(--midnight-85);
 }

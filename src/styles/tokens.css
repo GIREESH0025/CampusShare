@@ -5,6 +5,7 @@
   --buttermilk-soft: #FFF8D6;       /* soft highlight tint */
   --buttermilk-deep: #F2E39A;       /* deeper highlight hover */
   --midnight: #0F3C65;              /* text, primary buttons, sell CTA */
+  --midnight-85: rgba(15, 60, 101, 0.85);  /* high-contrast secondary text */
   --midnight-75: rgba(15, 60, 101, 0.75);  /* inactive links and helper text */
   --midnight-70: var(--midnight-75);
   --midnight-15: rgba(15, 60, 101, 0.15);  /* 1px borders */

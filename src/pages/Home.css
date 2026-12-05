@@ -28,7 +28,7 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--midnight-75);
+  color: var(--midnight-85);
   pointer-events: none;
 }
 
@@ -41,6 +41,11 @@
   background-color: var(--surface);
   color: var(--midnight);
   font-size: var(--text-base);
+}
+
+.home-search-input::placeholder {
+  color: var(--midnight-85);
+  opacity: 1;
 }
 
 .home-search-input:focus {
@@ -110,7 +115,7 @@
 
 .home-listings-count {
   font-size: var(--text-sm);
-  color: var(--midnight-75);
+  color: var(--midnight-85);
   font-weight: 500;
 }
 
@@ -130,7 +135,7 @@
   min-height: var(--tap-min);
   padding: 8px 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--midnight-15);
+  border: 1px solid var(--midnight-75);
   background-color: var(--buttermilk-soft);
   color: var(--midnight);
   font-size: var(--text-sm);
