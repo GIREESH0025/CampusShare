@@ -194,3 +194,30 @@
   font-size: var(--text-sm);
   color: var(--danger);
 }
+
+.chat-action-strip {
+  flex: 0 0 auto;
+  background-color: var(--buttermilk-soft);
+  border-top: 1px solid var(--midnight-15);
+  padding-block: 8px;
+}
+
+.chat-action-strip-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.chat-action-text {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.chat-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
