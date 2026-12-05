@@ -5,6 +5,7 @@ import { Button } from '../components/Button.jsx'
 import { Chips } from '../components/Chips.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
 import { ItemCard } from '../components/ItemCard.jsx'
+import { ReportSheet } from '../components/ReportSheet.jsx'
 import { Spinner } from '../components/Spinner.jsx'
 import { StarRating } from '../components/StarRating.jsx'
 import { Toast } from '../components/Toast.jsx'
@@ -28,6 +29,7 @@ export function PublicProfile() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [toast, setToast] = useState(null)
+  const [reportOpen, setReportOpen] = useState(false)
 
   const loadProfile = useCallback(async () => {
     setLoading(true)
@@ -119,15 +121,7 @@ export function PublicProfile() {
               Go to my page
             </Link>
           ) : (
-            <Button
-              variant="ghost"
-              onClick={() =>
-                setToast({
-                  type: 'info',
-                  message: 'Reporting users will be wired in Phase 8.',
-                })
-              }
-            >
+            <Button variant="ghost" onClick={() => setReportOpen(true)}>
               <Flag size={16} aria-hidden="true" />
               <span>Report user</span>
             </Button>
@@ -170,6 +164,16 @@ export function PublicProfile() {
           ))}
         </div>
       )}
+
+      <ReportSheet
+        open={reportOpen}
+        targetType="user"
+        targetId={profile.id}
+        onClose={() => setReportOpen(false)}
+        onSubmitted={() =>
+          setToast({ type: 'success', message: 'Report submitted for review.' })
+        }
+      />
 
       <Toast
         message={toast?.message}

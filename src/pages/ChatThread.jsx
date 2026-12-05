@@ -8,6 +8,7 @@ import { EmptyState } from '../components/EmptyState.jsx'
 import { MessageBubble } from '../components/MessageBubble.jsx'
 import { OfferCard } from '../components/OfferCard.jsx'
 import { OfferSheet } from '../components/OfferSheet.jsx'
+import { ReportSheet } from '../components/ReportSheet.jsx'
 import { ReviewSheet } from '../components/ReviewSheet.jsx'
 import { Spinner } from '../components/Spinner.jsx'
 import { Toast } from '../components/Toast.jsx'
@@ -58,6 +59,7 @@ export function ChatThread() {
   const [confirmAction, setConfirmAction] = useState(null)
   const [alreadyReviewed, setAlreadyReviewed] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
 
   const loadThread = useCallback(async () => {
     if (!user?.id) return
@@ -310,7 +312,12 @@ export function ChatThread() {
 
   return (
     <div className="chat-page">
-      <ChatHeader otherUser={otherUser} item={item} wantedPost={wantedPost} />
+      <ChatHeader
+        otherUser={otherUser}
+        item={item}
+        wantedPost={wantedPost}
+        onReport={otherUser?.id ? () => setReportOpen(true) : undefined}
+      />
 
       <div className="chat-messages-scroll">
         <div className="container chat-messages-list">
@@ -461,6 +468,17 @@ export function ChatThread() {
           setAlreadyReviewed(true)
           setToast({ type: 'success', message: 'Rating submitted.' })
         }}
+      />
+
+      <ReportSheet
+        open={reportOpen}
+        targetType="user"
+        targetId={otherUser?.id}
+        conversationId={id}
+        onClose={() => setReportOpen(false)}
+        onSubmitted={() =>
+          setToast({ type: 'success', message: 'Report submitted with chat snapshot.' })
+        }
       />
 
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />

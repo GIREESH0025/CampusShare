@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button.jsx'
 import { Chips } from '../components/Chips.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
+import { ReportSheet } from '../components/ReportSheet.jsx'
 import { Spinner } from '../components/Spinner.jsx'
 import { Toast } from '../components/Toast.jsx'
 import { CATEGORIES } from '../config/items.js'
@@ -27,6 +28,7 @@ export function Wanted() {
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState('')
   const [toast, setToast] = useState(null)
+  const [reportTargetId, setReportTargetId] = useState('')
 
   const loadPosts = useCallback(async () => {
     setLoading(true)
@@ -185,12 +187,7 @@ export function Wanted() {
                         <Button
                           variant="ghost"
                           aria-label="Report post"
-                          onClick={() =>
-                            setToast({
-                              type: 'info',
-                              message: 'Reporting posts will be wired in Phase 8.',
-                            })
-                          }
+                          onClick={() => setReportTargetId(post.id)}
                         >
                           <Flag size={16} aria-hidden="true" />
                         </Button>
@@ -203,6 +200,16 @@ export function Wanted() {
           })}
         </div>
       )}
+
+      <ReportSheet
+        open={Boolean(reportTargetId)}
+        targetType="wanted"
+        targetId={reportTargetId}
+        onClose={() => setReportTargetId('')}
+        onSubmitted={() =>
+          setToast({ type: 'success', message: 'Report submitted for review.' })
+        }
+      />
 
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
     </section>

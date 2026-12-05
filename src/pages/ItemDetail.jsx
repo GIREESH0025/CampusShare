@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog.jsx'
 import { EmptyState } from '../components/EmptyState.jsx'
 import { ItemDetailActions } from '../components/ItemDetailActions.jsx'
 import { PhotoGallery } from '../components/PhotoGallery.jsx'
+import { ReportSheet } from '../components/ReportSheet.jsx'
 import { ReviewSheet } from '../components/ReviewSheet.jsx'
 import { Spinner } from '../components/Spinner.jsx'
 import { StatusBadge } from '../components/StatusBadge.jsx'
@@ -37,6 +38,7 @@ export function ItemDetail() {
   const [chatBusy, setChatBusy] = useState(false)
   const [alreadyReviewed, setAlreadyReviewed] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
 
   const loadDetail = useCallback(async () => {
     setLoading(true)
@@ -278,12 +280,7 @@ export function ItemDetail() {
             onCancelReservation={() => setConfirmMode('cancel')}
             onStartChat={() => handleOpenChat(false)}
             onOpenOffer={() => handleOpenChat(true)}
-            onPlaceholder={(label) =>
-              setToast({
-                type: 'info',
-                message: `${label} will be wired in Phase 8.`,
-              })
-            }
+            onPlaceholder={() => setReportOpen(true)}
           />
         </div>
       </div>
@@ -309,6 +306,16 @@ export function ItemDetail() {
           await loadDetail()
           setToast({ type: 'success', message: 'Rating submitted.' })
         }}
+      />
+
+      <ReportSheet
+        open={reportOpen}
+        targetType="item"
+        targetId={item.id}
+        onClose={() => setReportOpen(false)}
+        onSubmitted={() =>
+          setToast({ type: 'success', message: 'Report submitted for review.' })
+        }
       />
 
       <Toast

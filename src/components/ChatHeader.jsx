@@ -1,9 +1,9 @@
-import { ArrowLeft, ClipboardList, Package } from 'lucide-react'
+import { ArrowLeft, ClipboardList, Flag, Package } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { StatusBadge } from './StatusBadge.jsx'
 import { TypeBadge } from './TypeBadge.jsx'
 
-export function ChatHeader({ otherUser, item, wantedPost }) {
+export function ChatHeader({ otherUser, item, wantedPost, onReport }) {
   const thumb = item?.photos?.[0]
 
   return (
@@ -18,6 +18,17 @@ export function ChatHeader({ otherUser, item, wantedPost }) {
               {otherUser?.full_name || 'Student'}
             </Link>
           </div>
+          {onReport ? (
+            <button
+              type="button"
+              className="chat-back-btn"
+              style={{ marginLeft: 0 }}
+              aria-label="Report user from chat"
+              onClick={onReport}
+            >
+              <Flag size={18} aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
 
         <p className="chat-retention-note">
